@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shifts</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <button type="button" class="btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-label="Apri menù laterale" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-title">Shifts</span>
+        <span class="mobile-view-pill" id="mobileViewLabel">Home</span>
+      </div>
+      <button type="button" class="btn-icon" id="mobileThemeBtn" aria-label="Cambia tema chiaro/scuro">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- Sidebar Menu -->
+    <aside class="sidebar" id="sidebar" aria-label="Menù principale">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Shifts</h1>
+          </div>
+        </div>
+        <button type="button" class="btn-icon sidebar-close-btn" id="closeSidebarBtn" aria-label="Chiudi menù">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Voci menù">
+        <button type="button" class="nav-item active" data-view="home" id="navHomeBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="dashboard" id="navDashboardBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <div class="nav-accordion" id="exportAccordion">
+          <button type="button" class="nav-item nav-item-expandable" id="exportMenuBtn" aria-expanded="false" aria-controls="exportSubmenu">
+            <span class="nav-item-main">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Esporta</span>
+            </span>
+            <svg class="nav-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="nav-submenu" id="exportSubmenu" hidden>
+            <button type="button" class="nav-subitem" id="exportCsvBtn" title="Esporta i turni in formato CSV per Excel">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span>Esporta CSV (Excel)</span>
+            </button>
+
+            <button type="button" class="nav-subitem" id="exportJsonBtn" title="Scarica backup completo in JSON">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Esporta backup JSON</span>
+            </button>
+
+            <button type="button" class="nav-subitem" id="importJsonBtn" title="Ripristina backup da file JSON">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Importa backup JSON</span>
+            </button>
+
+            <button type="button" class="nav-subitem" id="linkAutoFileBtn" title="Collega un file JSON sul computer per salvare automaticamente anche su disco">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span id="linkAutoFileText">Salvataggio su file (.json)</span>
+            </button>
+          </div>
+          <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+        </div>
+
+        <button type="button" class="nav-item" id="openSettingsBtn" title="Impostazioni datori, valuta, tasse e pannelli">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Impostazioni</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="save-status" id="saveStatusBadge" title="I dati vengono salvati automaticamente a ogni modifica e alla chiusura della pagina">
+          <span class="save-dot" id="saveStatusDot"></span>
+          <span class="save-status-text" id="saveStatusText">Salvato automaticamente</span>
+        </div>
+        <button type="button" class="nav-item theme-nav-btn" id="themeToggleBtn" aria-label="Cambia tema chiaro/scuro">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeToggleText">Tema scuro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Page Header + Global Filter Bar -->
+      <div class="page-top">
+        <div class="page-heading-row">
+          <h2 class="page-title" id="pageTitle">Home</h2>
+        </div>
+
+        <div class="filter-bar">
+          <div class="period-controls">
+            <div class="segmented" role="group" aria-label="Filtro periodo">
+              <button type="button" class="seg-btn" data-period="week">Settimana</button>
+              <button type="button" class="seg-btn active" data-period="month">Mese</button>
+              <button type="button" class="seg-btn" data-period="year">Anno</button>
+              <button type="button" class="seg-btn" data-period="all">Tutto</button>
+            </div>
+
+            <div class="period-stepper" id="periodStepper">
+              <button type="button" class="btn-step" id="prevPeriodBtn" aria-label="Periodo precedente" title="Periodo precedente">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <span class="period-label" id="currentPeriodLabel">Dicembre 2026</span>
+              <button type="button" class="btn-step" id="nextPeriodBtn" aria-label="Periodo successivo" title="Periodo successivo">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+              <button type="button" class="btn-today" id="todayPeriodBtn" title="Torna al periodo corrente">Oggi</button>
+            </div>
+          </div>
+
+          <div class="employer-filter-wrap">
+            <label for="employerFilter" class="filter-label">Luogo di lavoro</label>
+            <select id="employerFilter" class="select-input compact">
+              <option value="all">Tutti i datori</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 1: HOME (Quick Shift Entry + Shift Log) -->
+      <section class="view-section" id="homeView" aria-label="Home turni e registro">
+        <div class="home-grid">
+          <!-- Left: Quick Shift Entry -->
+          <div class="entry-column">
+            <section class="card entry-card" id="entryCard" aria-labelledby="formTitle">
+              <div class="card-header">
+                <div class="card-title-row">
+                  <h3 class="card-title" id="formTitle">Nuovo turno</h3>
+                  <span class="rate-pill" id="selectedRatePill">138 DKK/h</span>
+                </div>
+              </div>
+
+              <form id="shiftForm" class="shift-form" novalidate>
+                <input type="hidden" id="editingShiftId" value="" />
+
+                <div class="form-group">
+                  <label for="shiftEmployer" class="field-label">Luogo di lavoro</label>
+                  <div class="input-with-addon">
+                    <select id="shiftEmployer" class="select-input" required></select>
+                    <button type="button" class="btn-addon" id="quickAddEmployerBtn" title="Aggiungi un nuovo datore di lavoro" aria-label="Aggiungi datore di lavoro">+</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="shiftDate" class="field-label">Data turno</label>
+                  <input type="date" id="shiftDate" class="text-input" required />
+                </div>
+
+                <div class="form-group" id="shiftPresetsGroup">
+                  <span class="field-label">Turni pre-settati</span>
+                  <div class="presets-row" id="shiftPresetsContainer"></div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="shiftStart" class="field-label">Inizio</label>
+                    <input type="time" id="shiftStart" class="text-input" value="00:00" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="shiftEnd" class="field-label">Fine</label>
+                    <input type="time" id="shiftEnd" class="text-input" value="00:00" required />
+                  </div>
+                </div>
+
+                <!-- Single-row live summary: Hours | Gross | Net -->
+                <div class="live-summary-row" id="liveSummaryRow" aria-live="polite">
+                  <div class="summary-cell summary-hours">
+                    <span class="summary-val" id="liveDurationBadge">0,00 h</span>
+                    <span class="overnight-badge" id="overnightBadge" hidden>+1g</span>
+                  </div>
+                  <div class="summary-cell">
+                    <span class="summary-val" id="previewGross">0,00 DKK</span>
+                    <span class="eur-sub" id="previewGrossEur">≈ 0,00 €</span>
+                  </div>
+                  <div class="summary-cell">
+                    <span class="summary-val accent-green" id="previewNet">0,00 DKK</span>
+                    <span class="eur-sub" id="previewNetEur">≈ 0,00 €</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="shiftNotes" class="field-label">Note sul turno</label>
+                  <textarea id="shiftNotes" class="textarea-input" rows="2" placeholder="Es. servizio serale, inventario, sostituzione..."></textarea>
+                </div>
+
+                <p class="form-error" id="formErrorMsg" role="alert" hidden></p>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-block" id="submitShiftBtn">Registra turno</button>
+                  <button type="button" class="btn btn-ghost btn-block" id="cancelEditBtn" hidden>Annulla modifica</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <!-- Right: Shift Log Table -->
+          <div class="log-column">
+            <section class="card log-card" aria-labelledby="logTitle">
+              <div class="log-header">
+                <div class="log-title-group">
+                  <h3 class="card-title" id="logTitle">Registro turni</h3>
+                  <span class="count-pill" id="shiftCountBadge">0 turni</span>
+                </div>
+
+                <div class="log-filters">
+                  <div class="search-wrap">
+                    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="searchInput" class="text-input compact search-input" placeholder="Cerca note, luogo o data..." aria-label="Cerca nei turni" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Banner -->
+              <div class="sample-banner" id="sampleBanner" hidden>
+                <div class="sample-banner-text">
+                  <span class="sample-pill-badge">Esempio</span>
+                  <span id="sampleBannerCountText">Sono presenti 3 turni di esempio per testare i calcoli.</span>
+                </div>
+                <button type="button" class="btn btn-danger-soft btn-sm" id="clearSamplesBtn">Elimina tutti i turni di esempio</button>
+              </div>
+
+              <div class="table-scroll">
+                <table class="shifts-table" id="shiftsTable">
+                  <thead>
+                    <tr>
+                      <th>
+                        <button type="button" class="sort-btn" data-sort="date">Data <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th>
+                        <button type="button" class="sort-btn" data-sort="employer">Luogo <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th>Orario</th>
+                      <th class="num-col">
+                        <button type="button" class="sort-btn num" data-sort="hours">Ore <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th class="num-col">
+                        <button type="button" class="sort-btn num" data-sort="gross">Lordo <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th class="num-col">
+                        <button type="button" class="sort-btn num" data-sort="net">Netto <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th>Note</th>
+                      <th class="actions-col">Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="shiftsTableBody"></tbody>
+                  <tfoot id="shiftsTableFoot"></tfoot>
+                </table>
+              </div>
+
+              <div class="empty-log" id="emptyLogState" hidden>
+                <p class="empty-log-title">Nessun turno trovato</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DASHBOARD (Interactive Hideable Panels + Dock) -->
+      <section class="view-section" id="dashboardView" hidden aria-label="Dashboard analitica">
+        <div class="dashboard-stack">
+          <!-- KPI Summary Cards -->
+          <section class="kpi-grid" id="kpiGrid" aria-label="Indicatori principali">
+            <article class="card kpi-card dash-panel" data-panel="kpiHours">
+              <div class="kpi-top">
+                <span class="kpi-label">Ore totali lavorate</span>
+                <div class="panel-top-right">
+                  <span class="kpi-badge" id="kpiShiftCountBadge">0 turni</span>
+                  <button type="button" class="btn-eye" data-hide-panel="kpiHours" title="Nascondi pannello Ore totali" aria-label="Nascondi pannello Ore totali">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiTotalHours">0,00 h</div>
+              <div class="kpi-breakdown" id="kpiEmployerHours"></div>
+            </article>
+
+            <article class="card kpi-card dash-panel" data-panel="kpiGross">
+              <div class="kpi-top">
+                <span class="kpi-label">Guadagno lordo</span>
+                <div class="panel-top-right">
+                  <span class="kpi-dot kpi-dot-blue"></span>
+                  <button type="button" class="btn-eye" data-hide-panel="kpiGross" title="Nascondi pannello Guadagno lordo" aria-label="Nascondi pannello Guadagno lordo">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiGross">0,00 DKK</div>
+              <div class="eur-sub kpi-eur" id="kpiGrossEur">≈ 0,00 €</div>
+              <div class="kpi-sub" id="kpiGrossSub">Media per turno: 0,00 DKK</div>
+            </article>
+
+            <article class="card kpi-card dash-panel" data-panel="kpiNet">
+              <div class="kpi-top">
+                <span class="kpi-label" id="kpiNetLabel">Netto stimato (-38%)</span>
+                <div class="panel-top-right">
+                  <span class="kpi-dot kpi-dot-green"></span>
+                  <button type="button" class="btn-eye" data-hide-panel="kpiNet" title="Nascondi pannello Netto stimato" aria-label="Nascondi pannello Netto stimato">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="kpi-value accent-green" id="kpiNet">0,00 DKK</div>
+              <div class="eur-sub kpi-eur" id="kpiNetEur">≈ 0,00 €</div>
+              <div class="kpi-sub" id="kpiNetSub">Tasse stimate: 0,00 DKK</div>
+            </article>
+
+            <article class="card kpi-card dash-panel" data-panel="kpiRate">
+              <div class="kpi-top">
+                <span class="kpi-label">Tariffa media oraria</span>
+                <div class="panel-top-right">
+                  <span class="kpi-dot kpi-dot-purple"></span>
+                  <button type="button" class="btn-eye" data-hide-panel="kpiRate" title="Nascondi pannello Tariffa media" aria-label="Nascondi pannello Tariffa media">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiEffectiveRate">0,00 DKK/h</div>
+              <div class="eur-sub kpi-eur" id="kpiEffectiveRateEur">≈ 0,00 €/h</div>
+              <div class="kpi-sub" id="kpiEffectiveRateSub">Netto: 0,00 DKK/h · 0,00 h/turno</div>
+            </article>
+          </section>
+
+          <!-- Monthly Goal Progress -->
+          <section class="card goal-card dash-panel" data-panel="goal" aria-labelledby="goalTitle">
+            <div class="goal-header">
+              <div class="goal-title-group">
+                <h3 class="card-title" id="goalTitle">Obiettivo mensile</h3>
+                <span class="goal-month-pill" id="goalMonthLabel">Dicembre 2026</span>
+              </div>
+              <div class="goal-controls">
+                <div class="segmented segmented-sm" role="group" aria-label="Tipo obiettivo mensile">
+                  <button type="button" class="seg-btn active" data-goal-type="net">Netto (DKK)</button>
+                  <button type="button" class="seg-btn" data-goal-type="hours">Ore (h)</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="editGoalBtn">Modifica obiettivo</button>
+                <button type="button" class="btn-eye" data-hide-panel="goal" title="Nascondi pannello Obiettivo mensile" aria-label="Nascondi pannello Obiettivo mensile">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="goal-progress-row">
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgressBar">
+                <div class="progress-fill" id="goalProgressFill" style="width: 0%"></div>
+              </div>
+              <span class="goal-percent" id="goalPercentBadge">0%</span>
+            </div>
+
+            <div class="goal-footer">
+              <div>
+                <div class="goal-stats" id="goalStatsText">0,00 DKK su 12.000,00 DKK</div>
+                <div class="eur-sub" id="goalStatsEur">≈ 0,00 € su 1.606,43 €</div>
+              </div>
+              <div class="goal-right-meta">
+                <div class="goal-remaining" id="goalRemainingText">Mancano 12.000,00 DKK</div>
+                <div class="eur-sub" id="goalRemainingEur">≈ 1.606,43 €</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive Charts -->
+          <section class="charts-grid" id="chartsGrid" aria-label="Grafici interattivi">
+            <!-- Trend Chart -->
+            <article class="card chart-card chart-card-trend dash-panel" data-panel="trendChart">
+              <div class="chart-header">
+                <div>
+                  <h3 class="card-title">Andamento guadagni e ore</h3>
+                </div>
+                <div class="panel-top-right">
+                  <div class="segmented segmented-sm" role="group" aria-label="Granularità andamento">
+                    <button type="button" class="seg-btn" data-granularity="day">Giorni</button>
+                    <button type="button" class="seg-btn active" data-granularity="week">Settimane</button>
+                    <button type="button" class="seg-btn" data-granularity="month">Mesi</button>
+                  </div>
+                  <button type="button" class="btn-eye" data-hide-panel="trendChart" title="Nascondi grafico Andamento" aria-label="Nascondi grafico Andamento">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><span class="swatch swatch-gross"></span>Lordo</span>
+                <span class="legend-item"><span class="swatch swatch-net"></span>Netto stimato</span>
+                <span class="legend-item"><span class="swatch swatch-hours"></span>Ore lavorate</span>
+              </div>
+
+              <div class="canvas-wrap canvas-wrap-trend">
+                <canvas id="trendChart"></canvas>
+                <div class="chart-tooltip" id="trendTooltip" hidden></div>
+                <div class="chart-empty" id="trendEmptyState" hidden>Nessun turno nel periodo selezionato</div>
+              </div>
+            </article>
+
+            <!-- Shifts per Employer Column Chart (middle chart) -->
+            <article class="card chart-card chart-card-shifts dash-panel" data-panel="employerShiftsChart">
+              <div class="chart-header">
+                <div>
+                  <h3 class="card-title">Turni per posto di lavoro</h3>
+                </div>
+                <div class="panel-top-right">
+                  <div class="segmented segmented-sm" role="group" aria-label="Granularità turni per posto">
+                    <button type="button" class="seg-btn" data-shifts-granularity="day">Giorni</button>
+                    <button type="button" class="seg-btn active" data-shifts-granularity="week">Settimane</button>
+                    <button type="button" class="seg-btn" data-shifts-granularity="month">Mesi</button>
+                  </div>
+                  <button type="button" class="btn-eye" data-hide-panel="employerShiftsChart" title="Nascondi grafico Turni per posto" aria-label="Nascondi grafico Turni per posto">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="chart-legend" id="employerShiftsLegend" aria-hidden="true"></div>
+
+              <div class="canvas-wrap canvas-wrap-trend">
+                <canvas id="employerShiftsChart"></canvas>
+                <div class="chart-tooltip" id="employerShiftsTooltip" hidden></div>
+                <div class="chart-empty" id="employerShiftsEmptyState" hidden>Nessun turno nel periodo selezionato</div>
+              </div>
+            </article>
+
+            <!-- Employer Breakdown Donuts: Hours & DKK -->
+            <article class="card chart-card chart-card-donuts dash-panel" data-panel="employerDonuts">
+              <div class="chart-header">
+                <div>
+                  <h3 class="card-title">Divisione per posto di lavoro</h3>
+                </div>
+                <button type="button" class="btn-eye" data-hide-panel="employerDonuts" title="Nascondi grafici Divisione" aria-label="Nascondi grafici Divisione">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+
+              <div class="donuts-split">
+                <div class="donut-panel">
+                  <h4 class="donut-title">Per ore lavorate</h4>
+                  <div class="canvas-wrap canvas-wrap-donut">
+                    <canvas id="employerHoursDonut"></canvas>
+                    <div class="donut-center" id="employerHoursCenter">
+                      <span class="donut-center-val">0 h</span>
+                      <span class="donut-center-lbl">Totale ore</span>
+                    </div>
+                  </div>
+                  <ul class="donut-legend" id="employerHoursLegend"></ul>
+                </div>
+
+                <div class="donut-panel">
+                  <h4 class="donut-title">Per <span class="currency-unit">DKK</span> (lordo)</h4>
+                  <div class="canvas-wrap canvas-wrap-donut">
+                    <canvas id="employerPayDonut"></canvas>
+                    <div class="donut-center" id="employerPayCenter">
+                      <span class="donut-center-val">0 DKK</span>
+                      <span class="donut-center-lbl">≈ 0 €</span>
+                    </div>
+                  </div>
+                  <ul class="donut-legend" id="employerPayLegend"></ul>
+                </div>
+              </div>
+              <div class="chart-tooltip" id="donutTooltip" hidden></div>
+            </article>
+          </section>
+
+          <!-- Hidden Panels Dock (bottom of Dashboard) -->
+          <div class="hidden-panels-dock" id="hiddenPanelsDock" hidden aria-label="Pannelli nascosti">
+            <span class="dock-label">Pannelli nascosti (clicca per ripristinare):</span>
+            <div class="dock-chips" id="hiddenPanelsChips"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="settingsModalTitle">Impostazioni</h2>
+        </div>
+        <button type="button" class="btn-close" id="closeSettingsBtn" aria-label="Chiudi impostazioni">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- General Parameters -->
+        <section class="settings-section">
+          <h3 class="settings-heading">Parametri generali e obiettivo</h3>
+          <div class="settings-grid-2">
+            <div class="form-group">
+              <label for="settingCurrency" class="field-label">Valuta principale</label>
+              <input type="text" id="settingCurrency" class="text-input" maxlength="6" value="DKK" />
+            </div>
+            <div class="form-group">
+              <label for="settingTaxRate" class="field-label">Trattenute / Tasse stimate (%)</label>
+              <input type="number" id="settingTaxRate" class="text-input" min="0" max="80" step="0.5" value="38" />
+            </div>
+            <div class="form-group">
+              <label for="settingGoalNet" class="field-label">Obiettivo mensile netto (<span class="currency-unit">DKK</span>)</label>
+              <input type="number" id="settingGoalNet" class="text-input" min="0" step="100" value="12000" />
+            </div>
+            <div class="form-group">
+              <label for="settingGoalHours" class="field-label">Obiettivo mensile ore (h)</label>
+              <input type="number" id="settingGoalHours" class="text-input" min="0" step="1" value="120" />
+            </div>
+          </div>
+          <p class="field-hint">Tasso di conversione EUR predefinito: 1 EUR = 7,47 DKK.</p>
+
+          <div class="settings-save-row">
+            <button type="button" class="btn btn-primary btn-sm" id="saveGeneralSettingsBtn">Salva parametri</button>
+          </div>
+        </section>
+
+        <!-- Dashboard Panel Visibility -->
+        <section class="settings-section">
+          <h3 class="settings-heading">Pannelli visibili nella Dashboard</h3>
+          <div class="panel-toggles-grid" id="settingsPanelsList"></div>
+        </section>
+
+        <!-- Shift Presets Management -->
+        <section class="settings-section">
+          <h3 class="settings-heading">Turni pre-settati (orari rapidi)</h3>
+          <div class="presets-settings-list" id="settingsPresetsList"></div>
+
+          <form id="addPresetSettingsForm" class="add-preset-row">
+            <input type="text" id="newPresetLabel" class="text-input compact" placeholder="Etichetta (es. 17-23)" maxlength="20" />
+            <input type="time" id="newPresetStart" class="text-input compact" value="17:00" required />
+            <input type="time" id="newPresetEnd" class="text-input compact" value="23:00" required />
+            <button type="submit" class="btn btn-outline btn-sm">Aggiungi</button>
+          </form>
+        </section>
+
+        <!-- Employers Management -->
+        <section class="settings-section">
+          <h3 class="settings-heading">Luoghi di lavoro e tariffe base</h3>
+          <div class="employers-list" id="settingsEmployersList"></div>
+
+          <form id="addEmployerSettingsForm" class="add-employer-row">
+            <input type="text" id="newEmployerName" class="text-input" placeholder="Nuovo datore (es. Café)" required maxlength="36" />
+            <input type="number" id="newEmployerRate" class="text-input rate-input" placeholder="Tariffa/h" min="1" step="0.5" required />
+            <input type="color" id="newEmployerColor" class="color-input" value="#0D9488" title="Colore etichetta" />
+            <button type="submit" class="btn btn-outline btn-sm">Aggiungi</button>
+          </form>
+        </section>
+
+        <!-- Data Backup & Reset -->
+        <section class="settings-section">
+          <h3 class="settings-heading">Dati e backup locale</h3>
+          <div class="data-actions-row">
+            <button type="button" class="btn btn-outline btn-sm" id="settingsRestoreSamplesBtn">Ripristina 3 turni di esempio</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" id="settingsClearAllBtn">Svuota tutti i turni</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Add Employer Modal -->
+  <div class="modal-backdrop" id="quickEmployerModal" hidden role="dialog" aria-modal="true" aria-labelledby="quickEmployerTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="quickEmployerTitle">Nuovo luogo di lavoro</h2>
+        <button type="button" class="btn-close" id="closeQuickEmployerBtn" aria-label="Chiudi">&times;</button>
+      </div>
+      <form id="quickEmployerForm" class="modal-body">
+        <div class="form-group">
+          <label for="quickEmpName" class="field-label">Nome datore / locale</label>
+          <input type="text" id="quickEmpName" class="text-input" placeholder="Es. Osteria Nord" required maxlength="36" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="quickEmpRate" class="field-label">Tariffa base (<span class="currency-unit">DKK</span>/ora)</label>
+            <input type="number" id="quickEmpRate" class="text-input" min="1" step="0.5" value="140" required />
+          </div>
+          <div class="form-group">
+            <label for="quickEmpColor" class="field-label">Colore</label>
+            <input type="color" id="quickEmpColor" class="color-input full" value="#7C3AED" />
+          </div>
+        </div>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelQuickEmployerBtn">Annulla</button>
+          <button type="submit" class="btn btn-primary btn-sm">Salva e seleziona</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>
