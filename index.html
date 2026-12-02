@@ -53,6 +53,33 @@
         <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Accedi</button>
       </form>
     </div>
+
+    <!-- Fallback / Recovery Card when opened directly via file:// -->
+    <div class="card auth-card" id="fileOriginCard" hidden>
+      <div class="auth-brand">
+        <div class="brand-mark auth-brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </div>
+        <h1 class="auth-title">Shifts</h1>
+      </div>
+
+      <p class="file-notice-text">
+        Hai aperto il file <code>index.html</code> direttamente dal disco (<code>file://</code>). Per la sicurezza del browser, l'accesso cloud Firebase funziona solo dall'app PWA installata o dal link web (GitHub Pages).
+      </p>
+
+      <div class="file-recovery-box" id="fileRecoveryBox" hidden>
+        <p class="file-recovery-title" id="fileRecoveryTitle">Turni locali trovati su questo file</p>
+        <p class="file-recovery-sub">Scarica il backup JSON e importalo nella tua app installata (<strong>Esporta → Importa backup JSON</strong>) per sincronizzarli su PC e telefono.</p>
+        <button type="button" class="btn btn-primary btn-block" id="fileDownloadBackupBtn">Scarica backup turni (.json)</button>
+      </div>
+
+      <p class="file-notice-sub" id="fileNoDataText" hidden>
+        Nessun turno locale trovato su <code>file://</code>. Apri l'app PWA installata per accedere ai tuoi turni sincronizzati.
+      </p>
+    </div>
   </div>
 
   <div class="app-layout" id="appLayout" hidden>
@@ -750,5 +777,92 @@
 
   <!-- Toast Stack -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Classic fallback script for file:// direct open (browsers block ES modules on file://) -->
+  <script>
+    (function () {
+      if (window.location.protocol !== 'file:') return;
+      var loading = document.getElementById('authLoading');
+      var fileCard = document.getElementById('fileOriginCard');
+      var recoveryBox = document.getElementById('fileRecoveryBox');
+      var recoveryTitle = document.getElementById('fileRecoveryTitle');
+      var noDataText = document.getElementById('fileNoDataText');
+      var downloadBtn = document.getElementById('fileDownloadBackupBtn');
+      if (loading) loading.hidden = true;
+      if (fileCard) fileCard.hidden = false;
+
+      var foundData = null;
+      try {
+        var raw = localStorage.getItem('shiftflow_dkk_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.shifts) && parsed.shifts.length > 0) {
+            foundData = parsed;
+          }
+        }
+      } catch (_) {}
+
+      function showRecovery(data) {
+        if (!data || !Array.isArray(data.shifts) || data.shifts.length === 0) {
+          if (noDataText) noDataText.hidden = false;
+          return;
+        }
+        if (recoveryBox) recoveryBox.hidden = false;
+        if (noDataText) noDataText.hidden = true;
+        if (recoveryTitle) {
+          recoveryTitle.textContent = data.shifts.length === 1
+            ? 'Trovato 1 turno salvato in locale'
+            : 'Trovati ' + data.shifts.length + ' turni salvati in locale';
+        }
+        if (downloadBtn) {
+          downloadBtn.onclick = function () {
+            var payload = {
+              app: 'Shifts',
+              version: 4,
+              exportedAt: new Date().toISOString(),
+              data: data
+            };
+            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'shifts_recupero_locale.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          };
+        }
+      }
+
+      if (foundData) {
+        showRecovery(foundData);
+      } else if (window.indexedDB) {
+        try {
+          var req = window.indexedDB.open('shiftflow_dkk_db', 1);
+          req.onsuccess = function () {
+            try {
+              var db = req.result;
+              if (!db.objectStoreNames.contains('app_state')) {
+                showRecovery(null);
+                return;
+              }
+              var tx = db.transaction('app_state', 'readonly');
+              var getReq = tx.objectStore('app_state').get('current');
+              getReq.onsuccess = function () {
+                showRecovery(getReq.result || null);
+              };
+              getReq.onerror = function () { showRecovery(null); };
+            } catch (_) { showRecovery(null); }
+          };
+          req.onerror = function () { showRecovery(null); };
+        } catch (_) {
+          showRecovery(null);
+        }
+      } else {
+        showRecovery(null);
+      }
+    })();
+  </script>
 </body>
 </html>

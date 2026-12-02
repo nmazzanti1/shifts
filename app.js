@@ -704,6 +704,9 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         }
 
         // Cloud document doesn't exist yet -> check for local legacy data to migrate
+        if (snap.metadata.fromCache && !navigator.onLine) {
+          return;
+        }
         const legacy = await getLegacyLocalData();
         if (legacy && Array.isArray(legacy.shifts) && legacy.shifts.length > 0) {
           pendingMigrationData = legacy;
