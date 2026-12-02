@@ -1,13 +1,38 @@
-(function () {
-  'use strict';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {
+  getFirestore,
+  doc,
+  onSnapshot,
+  setDoc
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
-  const STORAGE_KEY = 'shiftflow_dkk_v1';
-  const IDB_NAME = 'shiftflow_dkk_db';
-  const IDB_VERSION = 1;
-  const IDB_STORE = 'app_state';
-  const IDB_STATE_KEY = 'current';
-  const IDB_HANDLE_KEY = 'auto_file_handle';
-  const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
+const firebaseConfig = {
+  apiKey: "AIzaSyCkArZpQE9lWLX3jmCTg5Y6sw4TSbH84BU",
+  authDomain: "shifts-354c4.firebaseapp.com",
+  projectId: "shifts-354c4",
+  storageBucket: "shifts-354c4.firebasestorage.app",
+  messagingSenderId: "356576354844",
+  appId: "1:356576354844:web:d9e473b76baee95396f5d9"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+
+const STORAGE_KEY = 'shiftflow_dkk_v1';
+const IDB_NAME = 'shiftflow_dkk_db';
+const IDB_VERSION = 1;
+const IDB_STORE = 'app_state';
+const IDB_STATE_KEY = 'current';
+const IDB_HANDLE_KEY = 'auto_file_handle';
+const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
   const DASHBOARD_PANELS = [
     { id: 'kpiHours', label: 'Ore totali lavorate', shortLabel: 'Ore totali' },
@@ -209,7 +234,11 @@
     updatedAt: 0
   };
 
-  let hadLocalDataOnBoot = false;
+  let currentUser = null;
+  let unsubscribeSnapshot = null;
+  let authMode = 'login'; // 'login' | 'register'
+  let pendingMigrationData = null;
+  let lastClientWriteId = '';
   let autoFileHandle = null;
   let idbPromise = null;
 
@@ -382,43 +411,40 @@
     applyUiState(state.uiState);
   }
 
-  function loadState() {
-    let raw = null;
+  function resetInMemoryState() {
+    state = {
+      settings: { ...DEFAULT_SETTINGS, visiblePanels: { ...DEFAULT_VISIBLE_PANELS } },
+      employers: DEFAULT_EMPLOYERS.map((e) => ({ ...e })),
+      presets: DEFAULT_PRESETS.map((p) => ({ ...p })),
+      shifts: [],
+      uiState: captureUiState(),
+      draft: null,
+      updatedAt: 0
+    };
+  }
+
+  function loadUserLocalUiAndCache(uid) {
+    // Restore per-user local cache & UI/draft state immediately if present
     try {
-      raw = localStorage.getItem(STORAGE_KEY);
+      const cachedRaw = localStorage.getItem(`shiftflow_cache_${uid}`);
+      if (cachedRaw) {
+        applyParsedPayload(JSON.parse(cachedRaw));
+      } else {
+        resetInMemoryState();
+      }
     } catch (_) {
-      raw = null;
+      resetInMemoryState();
     }
 
-    if (raw === null) {
-      hadLocalDataOnBoot = false;
-      state = {
-        settings: { ...DEFAULT_SETTINGS, visiblePanels: { ...DEFAULT_VISIBLE_PANELS } },
-        employers: DEFAULT_EMPLOYERS.map((e) => ({ ...e })),
-        presets: DEFAULT_PRESETS.map((p) => ({ ...p })),
-        shifts: buildSampleShiftsForCurrentMonth(),
-        uiState: captureUiState(),
-        draft: null,
-        updatedAt: 0
-      };
-      return;
-    }
-
     try {
-      const parsed = JSON.parse(raw);
-      hadLocalDataOnBoot = true;
-      applyParsedPayload(parsed);
+      const uiRaw = localStorage.getItem(`shiftflow_ui_${uid}`);
+      if (uiRaw) {
+        const parsedUi = JSON.parse(uiRaw);
+        if (parsedUi.uiState) applyUiState(parsedUi.uiState);
+        state.draft = parsedUi.draft && typeof parsedUi.draft === 'object' ? parsedUi.draft : null;
+      }
     } catch (_) {
-      hadLocalDataOnBoot = false;
-      state = {
-        settings: { ...DEFAULT_SETTINGS, visiblePanels: { ...DEFAULT_VISIBLE_PANELS } },
-        employers: DEFAULT_EMPLOYERS.map((e) => ({ ...e })),
-        presets: DEFAULT_PRESETS.map((p) => ({ ...p })),
-        shifts: [],
-        uiState: captureUiState(),
-        draft: null,
-        updatedAt: 0
-      };
+      // Ignore
     }
   }
 
@@ -445,19 +471,35 @@
     };
   }
 
-  function updateSaveStatusUI(ok, detailText) {
-    if (!els.saveStatusBadge || !els.saveStatusText) return;
-    els.saveStatusBadge.classList.toggle('is-warning', !ok);
-    if (detailText) {
-      els.saveStatusText.textContent = detailText;
-      return;
+  function setSyncStatus(mode, customText) {
+    if (els.syncStatusPill && els.syncStatusText) {
+      els.syncStatusPill.classList.remove('is-synced', 'is-syncing', 'is-offline', 'is-error');
+      const labels = {
+        synced: 'Sincronizzato',
+        syncing: 'Sincronizzazione...',
+        offline: 'Offline',
+        error: 'Errore sync'
+      };
+      const cls = `is-${mode || 'synced'}`;
+      els.syncStatusPill.classList.add(cls);
+      els.syncStatusText.textContent = customText || labels[mode] || 'Sincronizzato';
     }
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    els.saveStatusText.textContent = ok
-      ? `Salvato alle ${hh}:${mm}`
-      : 'Archiviazione limitata dal browser';
+
+    if (els.saveStatusBadge && els.saveStatusText) {
+      els.saveStatusBadge.classList.toggle('is-warning', mode === 'offline' || mode === 'error');
+      if (mode === 'offline') {
+        els.saveStatusText.textContent = 'Offline · salvato in locale';
+      } else if (mode === 'error') {
+        els.saveStatusText.textContent = 'Errore sincronizzazione cloud';
+      } else if (mode === 'syncing') {
+        els.saveStatusText.textContent = 'Sincronizzazione cloud...';
+      } else {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        els.saveStatusText.textContent = `Cloud sincronizzato (${hh}:${mm})`;
+      }
+    }
   }
 
   async function writeAutoFileBackup() {
@@ -467,8 +509,8 @@
       if (perm !== 'granted') return;
       const writable = await autoFileHandle.createWritable();
       const payload = {
-        app: 'Turni & Paga DKK Tracker',
-        version: 3,
+        app: 'Shifts',
+        version: 4,
         exportedAt: new Date().toISOString(),
         data: state
       };
@@ -479,31 +521,81 @@
     }
   }
 
+  function persistLocalUiAndCache() {
+    if (!currentUser) return;
+    const uid = currentUser.uid;
+    try {
+      localStorage.setItem(`shiftflow_ui_${uid}`, JSON.stringify({
+        uiState: captureUiState(),
+        draft: state.draft || null
+      }));
+      localStorage.setItem(`shiftflow_cache_${uid}`, JSON.stringify({
+        settings: state.settings,
+        employers: state.employers,
+        presets: state.presets,
+        shifts: state.shifts,
+        updatedAt: state.updatedAt
+      }));
+    } catch (_) {
+      // Ignore quota errors
+    }
+  }
+
+  async function writeCloudState() {
+    if (!currentUser) return;
+    const writeId = generateId('w');
+    lastClientWriteId = writeId;
+
+    const payload = {
+      settings: state.settings,
+      employers: state.employers,
+      presets: state.presets,
+      shifts: state.shifts,
+      updatedAt: state.updatedAt,
+      clientWriteId: writeId
+    };
+
+    if (!navigator.onLine) {
+      setSyncStatus('offline');
+    } else {
+      setSyncStatus('syncing');
+    }
+
+    try {
+      await setDoc(doc(db, 'users', currentUser.uid, 'data', 'appState'), payload);
+      if (navigator.onLine) {
+        setSyncStatus('synced');
+      } else {
+        setSyncStatus('offline');
+      }
+    } catch (err) {
+      console.error('Errore salvataggio Firestore:', err);
+      if (!navigator.onLine) {
+        setSyncStatus('offline');
+      } else {
+        setSyncStatus('error');
+        showToast('Errore durante la sincronizzazione con Firestore.', 'error');
+      }
+    }
+  }
+
   function saveState(options = {}) {
     state.uiState = captureUiState();
     state.updatedAt = Date.now();
 
-    let lsOk = false;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      lsOk = true;
-    } catch (_) {
-      lsOk = false;
-    }
+    persistLocalUiAndCache();
 
-    idbSet(IDB_STATE_KEY, JSON.parse(JSON.stringify(state))).then((idbOk) => {
-      updateSaveStatusUI(lsOk || idbOk);
-    });
+    if (currentUser && options.syncCloud !== false && !options.skipCloud) {
+      writeCloudState();
+    }
 
     if (autoFileHandle && !options.skipFileWrite) {
       writeAutoFileBackup();
     }
-
-    updateSaveStatusUI(lsOk);
   }
 
   function saveDraftFromForm() {
-    if (!els.shiftEmployer || !els.shiftDate) return;
+    if (!currentUser || !els.shiftEmployer || !els.shiftDate) return;
     state.draft = {
       employerId: els.shiftEmployer.value,
       date: els.shiftDate.value,
@@ -512,7 +604,7 @@
       notes: els.shiftNotes.value,
       editingId: ui.editingId || null
     };
-    saveState({ skipFileWrite: true });
+    persistLocalUiAndCache();
   }
 
   function restoreDraftToForm() {
@@ -547,60 +639,105 @@
   }
 
   function flushAllBeforeClose() {
+    if (!currentUser) return;
     saveDraftFromForm();
-    state.uiState = captureUiState();
-    state.updatedAt = Date.now();
+    persistLocalUiAndCache();
+  }
+
+  async function getLegacyLocalData() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.shifts) && parsed.shifts.length > 0) {
+          return parsed;
+        }
+      }
     } catch (_) {
       // Ignore
     }
-    idbSet(IDB_STATE_KEY, JSON.parse(JSON.stringify(state)));
+
+    const idbData = await idbGet(IDB_STATE_KEY);
+    if (idbData && Array.isArray(idbData.shifts) && idbData.shifts.length > 0) {
+      return idbData;
+    }
+    return null;
   }
 
-  async function syncFromIndexedDB() {
-    const idbData = await idbGet(IDB_STATE_KEY);
-    if (idbData && typeof idbData === 'object') {
-      const idbUpdatedAt = Number(idbData.updatedAt) || 0;
-      const currentUpdatedAt = Number(state.updatedAt) || 0;
-      const shouldRestore = (!hadLocalDataOnBoot && currentUpdatedAt === 0) || idbUpdatedAt > currentUpdatedAt;
+  function attachFirestoreListener(uid) {
+    if (unsubscribeSnapshot) {
+      unsubscribeSnapshot();
+      unsubscribeSnapshot = null;
+    }
 
-      if (shouldRestore) {
-        applyParsedPayload(idbData);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {
-          // Ignore
+    const stateDocRef = doc(db, 'users', uid, 'data', 'appState');
+    setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
+
+    unsubscribeSnapshot = onSnapshot(
+      stateDocRef,
+      { includeMetadataChanges: true },
+      async (snap) => {
+        if (!navigator.onLine) {
+          setSyncStatus('offline');
+        } else if (snap.metadata.hasPendingWrites) {
+          setSyncStatus('syncing');
+        } else {
+          setSyncStatus('synced');
         }
-        renderEmployerSelects();
-        restoreDraftToForm();
-        setActiveView(ui.activeView, false);
-        updateAll();
-        updateSaveStatusUI(true, 'Dati ripristinati');
-      }
-    } else {
-      // Mirror initial state into IndexedDB
-      saveState({ skipFileWrite: true });
-    }
 
-    const savedHandle = await idbGet(IDB_HANDLE_KEY);
-    if (savedHandle) {
-      autoFileHandle = savedHandle;
-      if (els.linkAutoFileText) {
-        els.linkAutoFileText.textContent = `File collegato: ${savedHandle.name}`;
+        if (snap.exists()) {
+          pendingMigrationData = null;
+          if (els.migrationBanner) els.migrationBanner.hidden = true;
+
+          const cloudData = snap.data() || {};
+          if (cloudData.clientWriteId && cloudData.clientWriteId === lastClientWriteId) {
+            return;
+          }
+
+          applyParsedPayload(cloudData);
+          persistLocalUiAndCache();
+          renderEmployerSelects();
+          restoreDraftToForm();
+          setActiveView(ui.activeView, false);
+          updateAll();
+          return;
+        }
+
+        // Cloud document doesn't exist yet -> check for local legacy data to migrate
+        const legacy = await getLegacyLocalData();
+        if (legacy && Array.isArray(legacy.shifts) && legacy.shifts.length > 0) {
+          pendingMigrationData = legacy;
+          if (els.migrationBanner && els.migrationText) {
+            const count = legacy.shifts.length;
+            els.migrationText.textContent = count === 1
+              ? 'Trovato 1 turno salvato in locale su questo dispositivo. Vuoi importarlo nel cloud?'
+              : `Trovati ${count} turni salvati in locale su questo dispositivo. Vuoi importarli nel cloud?`;
+            els.migrationBanner.hidden = false;
+          }
+          updateAll();
+        } else {
+          // Initialize clean cloud account with default Nexus (138), Italgastro (140), 38% tax, goals
+          resetInMemoryState();
+          updateAll();
+          writeCloudState();
+        }
+      },
+      (err) => {
+        console.error('Errore Firestore onSnapshot:', err);
+        setSyncStatus(navigator.onLine ? 'error' : 'offline');
       }
-    }
+    );
   }
 
   async function linkAutoSaveFile() {
     closeMobileSidebar();
     if (typeof window.showSaveFilePicker !== 'function') {
-      showToast('Il browser salva già automaticamente in locale. Per un file su disco usa "Esporta backup JSON".');
+      showToast('Usa "Esporta backup JSON" per scaricare una copia su disco.');
       return;
     }
     try {
       const handle = await window.showSaveFilePicker({
-        suggestedName: 'turni_paga_autosave.json',
+        suggestedName: 'shifts_backup.json',
         types: [{ description: 'Backup JSON', accept: { 'application/json': ['.json'] } }]
       });
       autoFileHandle = handle;
@@ -841,6 +978,29 @@
   // =========================================================================
 
   const els = {
+    authOverlay: document.getElementById('authOverlay'),
+    authLoading: document.getElementById('authLoading'),
+    authCard: document.getElementById('authCard'),
+    authTabLogin: document.getElementById('authTabLogin'),
+    authTabRegister: document.getElementById('authTabRegister'),
+    authForm: document.getElementById('authForm'),
+    authEmail: document.getElementById('authEmail'),
+    authPassword: document.getElementById('authPassword'),
+    authErrorMsg: document.getElementById('authErrorMsg'),
+    authSubmitBtn: document.getElementById('authSubmitBtn'),
+
+    appLayout: document.getElementById('appLayout'),
+    syncStatusPill: document.getElementById('syncStatusPill'),
+    syncStatusDot: document.getElementById('syncStatusDot'),
+    syncStatusText: document.getElementById('syncStatusText'),
+    userEmailChip: document.getElementById('userEmailChip'),
+    logoutBtn: document.getElementById('logoutBtn'),
+
+    migrationBanner: document.getElementById('migrationBanner'),
+    migrationText: document.getElementById('migrationText'),
+    migrateCloudBtn: document.getElementById('migrateCloudBtn'),
+    dismissMigrationBtn: document.getElementById('dismissMigrationBtn'),
+
     sidebar: document.getElementById('sidebar'),
     sidebarBackdrop: document.getElementById('sidebarBackdrop'),
     mobileMenuBtn: document.getElementById('mobileMenuBtn'),
@@ -3160,18 +3320,190 @@
   }
 
   // =========================================================================
+  // Auth, Cloud Migration & PWA Service Worker
+  // =========================================================================
+
+  function setAuthMode(mode) {
+    authMode = mode === 'register' ? 'register' : 'login';
+    const isReg = authMode === 'register';
+    els.authTabLogin.classList.toggle('active', !isReg);
+    els.authTabLogin.setAttribute('aria-selected', String(!isReg));
+    els.authTabRegister.classList.toggle('active', isReg);
+    els.authTabRegister.setAttribute('aria-selected', String(isReg));
+    els.authSubmitBtn.textContent = isReg ? 'Crea account' : 'Accedi';
+    els.authPassword.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+    els.authErrorMsg.hidden = true;
+  }
+
+  function translateAuthError(code) {
+    switch (code) {
+      case 'auth/invalid-credential':
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+        return 'Email o password non corretti.';
+      case 'auth/email-already-in-use':
+        return 'Questa email è già registrata. Prova ad accedere.';
+      case 'auth/weak-password':
+        return 'La password deve contenere almeno 6 caratteri.';
+      case 'auth/invalid-email':
+        return 'Inserisci un indirizzo email valido.';
+      case 'auth/network-request-failed':
+        return 'Connessione assente. Controlla la rete e riprova.';
+      case 'auth/too-many-requests':
+        return 'Troppi tentativi. Attendi qualche istante e riprova.';
+      default:
+        return 'Accesso non riuscito. Verifica i dati e riprova.';
+    }
+  }
+
+  function bindAuthAndMigrationEvents() {
+    els.authTabLogin.addEventListener('click', () => setAuthMode('login'));
+    els.authTabRegister.addEventListener('click', () => setAuthMode('register'));
+
+    els.authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      els.authErrorMsg.hidden = true;
+
+      const email = els.authEmail.value.trim();
+      const password = els.authPassword.value;
+      if (!email || !password) {
+        els.authErrorMsg.textContent = 'Inserisci email e password.';
+        els.authErrorMsg.hidden = false;
+        return;
+      }
+
+      els.authSubmitBtn.disabled = true;
+      const prevLabel = els.authSubmitBtn.textContent;
+      els.authSubmitBtn.textContent = authMode === 'register' ? 'Registrazione...' : 'Accesso...';
+
+      try {
+        if (authMode === 'register') {
+          await createUserWithEmailAndPassword(auth, email, password);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+        els.authForm.reset();
+      } catch (err) {
+        els.authErrorMsg.textContent = translateAuthError(err && err.code);
+        els.authErrorMsg.hidden = false;
+      } finally {
+        els.authSubmitBtn.disabled = false;
+        els.authSubmitBtn.textContent = prevLabel;
+      }
+    });
+
+    els.logoutBtn.addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        showToast('Sei uscito dal tuo account.');
+      } catch (_) {
+        showToast('Errore durante la disconnessione.', 'error');
+      }
+    });
+
+    els.migrateCloudBtn.addEventListener('click', () => {
+      if (!pendingMigrationData || !currentUser) return;
+      applyParsedPayload(pendingMigrationData);
+      pendingMigrationData = null;
+      els.migrationBanner.hidden = true;
+      renderEmployerSelects();
+      restoreDraftToForm();
+      updateAll();
+      saveState();
+      showToast(`Importati ${state.shifts.length} turni nel cloud!`);
+    });
+
+    els.dismissMigrationBtn.addEventListener('click', () => {
+      pendingMigrationData = null;
+      els.migrationBanner.hidden = true;
+      resetInMemoryState();
+      updateAll();
+      saveState();
+      showToast('Account cloud inizializzato da zero.');
+    });
+
+    window.addEventListener('online', () => {
+      if (currentUser) setSyncStatus('synced');
+    });
+    window.addEventListener('offline', () => {
+      if (currentUser) setSyncStatus('offline');
+    });
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    const isSecure = window.location.protocol === 'https:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+    if (!isSecure) return;
+
+    const register = () => {
+      navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+        console.error('Registrazione Service Worker fallita:', err);
+      });
+    };
+
+    if (document.readyState === 'complete') {
+      register();
+    } else {
+      window.addEventListener('load', register);
+    }
+  }
+
+  // =========================================================================
   // Initialization
   // =========================================================================
 
   function init() {
-    loadState();
-    renderEmployerSelects();
-    restoreDraftToForm();
+    applyTheme();
     bindEvents();
-    setActiveView(ui.activeView, false);
-    updateAll();
-    syncFromIndexedDB();
+    bindAuthAndMigrationEvents();
+    registerServiceWorker();
+
+    idbGet(IDB_HANDLE_KEY).then((savedHandle) => {
+      if (savedHandle) {
+        autoFileHandle = savedHandle;
+        if (els.linkAutoFileText) {
+          els.linkAutoFileText.textContent = `File collegato: ${savedHandle.name}`;
+        }
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (els.authLoading) els.authLoading.hidden = true;
+
+      if (!user) {
+        currentUser = null;
+        pendingMigrationData = null;
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        resetInMemoryState();
+        els.appLayout.hidden = true;
+        els.migrationBanner.hidden = true;
+        els.authOverlay.hidden = false;
+        els.authCard.hidden = false;
+        return;
+      }
+
+      currentUser = user;
+      els.authOverlay.hidden = true;
+      els.authCard.hidden = true;
+      els.appLayout.hidden = false;
+
+      if (els.userEmailChip) {
+        els.userEmailChip.textContent = user.email || '';
+        els.userEmailChip.hidden = !user.email;
+      }
+
+      loadUserLocalUiAndCache(user.uid);
+      renderEmployerSelects();
+      restoreDraftToForm();
+      setActiveView(ui.activeView, false);
+      updateAll();
+      attachFirestoreListener(user.uid);
+    });
   }
 
   init();
-})();

@@ -3,12 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Shifts</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="style.css" />
-  <script src="app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <div class="app-layout">
+  <!-- Auth Overlay (blocks app data until signed in) -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="card auth-loading" id="authLoading">
+      <div class="auth-spinner" aria-hidden="true"></div>
+      <span>Verifica accesso...</span>
+    </div>
+
+    <div class="card auth-card" id="authCard" hidden>
+      <div class="auth-brand">
+        <div class="brand-mark auth-brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </div>
+        <h1 class="auth-title">Shifts</h1>
+      </div>
+
+      <div class="segmented auth-mode-tabs" role="tablist" aria-label="Modalità accesso">
+        <button type="button" class="seg-btn active" id="authTabLogin" role="tab" aria-selected="true">Accedi</button>
+        <button type="button" class="seg-btn" id="authTabRegister" role="tab" aria-selected="false">Registrati</button>
+      </div>
+
+      <form id="authForm" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="authEmail" class="field-label">Email</label>
+          <input type="email" id="authEmail" class="text-input" placeholder="nome@esempio.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="authPassword" class="field-label">Password</label>
+          <input type="password" id="authPassword" class="text-input" placeholder="Almeno 6 caratteri" autocomplete="current-password" minlength="6" required />
+        </div>
+
+        <p class="form-error" id="authErrorMsg" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Accedi</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-layout" id="appLayout" hidden>
     <!-- Mobile Top Bar -->
     <header class="mobile-header">
       <button type="button" class="btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-label="Apri menù laterale" aria-expanded="false">
@@ -174,6 +221,21 @@
       <div class="page-top">
         <div class="page-heading-row">
           <h2 class="page-title" id="pageTitle">Home</h2>
+          <div class="header-user-controls">
+            <div class="sync-pill is-synced" id="syncStatusPill" title="Stato sincronizzazione cloud">
+              <span class="sync-dot" id="syncStatusDot"></span>
+              <span id="syncStatusText">Sincronizzato</span>
+            </div>
+            <span class="user-email-chip" id="userEmailChip" hidden></span>
+            <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" title="Esci dall'account">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Esci</span>
+            </button>
+          </div>
         </div>
 
         <div class="filter-bar">
@@ -203,6 +265,18 @@
               <option value="all">Tutti i datori</option>
             </select>
           </div>
+        </div>
+      </div>
+
+      <!-- Local Storage -> Cloud Migration Banner -->
+      <div class="migration-banner" id="migrationBanner" hidden>
+        <div class="migration-text">
+          <span class="migration-badge">Cloud</span>
+          <span id="migrationText">Trovati turni salvati in locale su questo dispositivo.</span>
+        </div>
+        <div class="migration-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="migrateCloudBtn">Importa nel cloud</button>
+          <button type="button" class="btn btn-outline btn-sm" id="dismissMigrationBtn">Inizia da zero</button>
         </div>
       </div>
 
