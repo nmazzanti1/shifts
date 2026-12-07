@@ -94,7 +94,11 @@
       </button>
       <div class="mobile-brand">
         <span class="brand-title">Shifts</span>
-        <span class="mobile-view-pill" id="mobileViewLabel">Home</span>
+        <span class="mobile-view-pill" id="mobileViewLabel" hidden>Home</span>
+      </div>
+      <div class="segmented compact mobile-section-toggle" id="mobileSectionToggle" role="tablist" aria-label="Main sections">
+        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-section="shifts" id="mobileTabShiftsBtn">Shifts</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-section="expenses" id="mobileTabExpensesBtn">Expenses</button>
       </div>
       <button type="button" class="btn-icon" id="mobileThemeBtn" aria-label="Cambia tema chiaro/scuro">
         <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -154,6 +158,14 @@
           <span>Dashboard</span>
         </button>
 
+        <button type="button" class="nav-item" data-view="expenses" id="navExpensesBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>Expenses</span>
+        </button>
+
         <div class="nav-accordion" id="exportAccordion">
           <button type="button" class="nav-item nav-item-expandable" id="exportMenuBtn" aria-expanded="false" aria-controls="exportSubmenu">
             <span class="nav-item-main">
@@ -176,6 +188,14 @@
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
               <span>Esporta CSV (Excel)</span>
+            </button>
+
+            <button type="button" class="nav-subitem" id="exportExpensesCsvBtn" title="Esporta le spese in formato CSV per Excel">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span>Esporta Spese CSV (Excel)</span>
             </button>
 
             <button type="button" class="nav-subitem" id="exportJsonBtn" title="Scarica backup completo in JSON">
@@ -247,7 +267,13 @@
       <!-- Page Header + Global Filter Bar -->
       <div class="page-top">
         <div class="page-heading-row">
-          <h2 class="page-title" id="pageTitle">Home</h2>
+          <div class="page-heading-left">
+            <h2 class="page-title" id="pageTitle">Home</h2>
+            <div class="segmented header-section-toggle" id="headerSectionToggle" role="tablist" aria-label="Main sections">
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-section="shifts" id="tabShiftsBtn">Shifts</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-section="expenses" id="tabExpensesBtn">Expenses</button>
+            </div>
+          </div>
           <div class="header-user-controls">
             <div class="sync-pill is-synced" id="syncStatusPill" title="Stato sincronizzazione cloud">
               <span class="sync-dot" id="syncStatusDot"></span>
@@ -265,7 +291,7 @@
           </div>
         </div>
 
-        <div class="filter-bar">
+        <div class="filter-bar" id="shiftsFilterBar">
           <div class="period-controls">
             <div class="segmented" role="group" aria-label="Filtro periodo">
               <button type="button" class="seg-btn" data-period="week">Settimana</button>
@@ -659,6 +685,145 @@
           </div>
         </div>
       </section>
+
+      <!-- VIEW 3: EXPENSES -->
+      <section class="view-section" id="expensesView" hidden aria-label="Expenses tracker">
+        <!-- Month Selector & Add Expense Action -->
+        <div class="expenses-top-bar">
+          <div class="period-stepper" id="expenseMonthStepper">
+            <button type="button" class="btn-step" id="prevExpenseMonthBtn" aria-label="Previous month" title="Previous month">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span class="period-label" id="currentExpenseMonthLabel">Dicembre 2026</span>
+            <button type="button" class="btn-step" id="nextExpenseMonthBtn" aria-label="Next month" title="Next month">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <button type="button" class="btn-today" id="todayExpenseMonthBtn" title="Jump to current month">Today</button>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="addExpenseBtn">+ Add Expense</button>
+        </div>
+
+        <!-- Compact Summary Strip -->
+        <section class="kpi-grid expenses-summary-grid" aria-label="Monthly expenses summary">
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Monthly Expenses</span>
+              <span class="kpi-badge" id="expKpiCountBadge">0 expenses</span>
+            </div>
+            <div class="kpi-value" id="expKpiTotal">0,00 DKK</div>
+            <div class="eur-sub kpi-eur" id="expKpiTotalEur">≈ 0,00 €</div>
+            <div class="kpi-sub" id="expKpiTotalSub">Selected month spending</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Monthly Net Income</span>
+            </div>
+            <div class="kpi-value accent-green" id="expKpiNetIncome">0,00 DKK</div>
+            <div class="eur-sub kpi-eur" id="expKpiNetIncomeEur">≈ 0,00 €</div>
+            <div class="kpi-sub" id="expKpiNetIncomeSub">From 0 shifts</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">% of Net Income Spent</span>
+            </div>
+            <div class="kpi-value" id="expKpiPctSpent">N/A</div>
+            <div class="exp-pct-mini-bar" aria-hidden="true">
+              <div class="exp-pct-mini-fill" id="expPctBarFill" style="width: 0%;"></div>
+            </div>
+            <div class="kpi-sub" id="expKpiPctSpentSub">Share of monthly net pay</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Remaining Balance</span>
+            </div>
+            <div class="kpi-value" id="expKpiRemaining">0,00 DKK</div>
+            <div class="eur-sub kpi-eur" id="expKpiRemainingEur">≈ 0,00 €</div>
+            <div class="kpi-sub" id="expKpiRemainingSub">Net income minus expenses</div>
+          </article>
+        </section>
+
+        <!-- Charts Row: Category Breakdown Doughnut + Time-Based Column Chart -->
+        <section class="expenses-charts-grid" id="expensesChartsGrid" aria-label="Expenses analytics charts">
+          <article class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <h3 class="card-title">Category Breakdown</h3>
+              </div>
+            </div>
+            <div class="donut-panel">
+              <div class="canvas-wrap canvas-wrap-donut">
+                <canvas id="expenseCategoryDonut"></canvas>
+                <div class="donut-center" id="expenseCategoryCenter">
+                  <span class="donut-center-val">0 DKK</span>
+                  <span class="donut-center-lbl">≈ 0 €</span>
+                </div>
+              </div>
+              <ul class="donut-legend" id="expenseCategoryLegend"></ul>
+            </div>
+            <div class="chart-tooltip" id="expenseDonutTooltip" hidden></div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <h3 class="card-title">Expenses Over Time</h3>
+              </div>
+              <div class="segmented compact" role="group" aria-label="Expenses chart granularity">
+                <button type="button" class="seg-btn active" data-expense-granularity="day">Day</button>
+                <button type="button" class="seg-btn" data-expense-granularity="week">Week</button>
+                <button type="button" class="seg-btn" data-expense-granularity="month">Month</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="expenseTimeChart"></canvas>
+              <div class="chart-tooltip" id="expenseTimeTooltip" hidden></div>
+              <div class="chart-empty" id="expenseTimeEmptyState" hidden>No expenses to display.</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Monthly Expenses List with Category Filter -->
+        <section class="card log-card" aria-labelledby="expensesListHeading">
+          <div class="log-header">
+            <div class="log-title-row">
+              <h3 class="card-title" id="expensesListHeading">Monthly Expenses</h3>
+              <span class="count-badge" id="expenseCountBadge">0</span>
+            </div>
+
+            <div class="employer-filter-wrap">
+              <label for="expenseCategoryFilter" class="filter-label">Category</label>
+              <select id="expenseCategoryFilter" class="select-input compact">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="shifts-table expenses-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th class="num-col">Amount (<span class="currency-unit">DKK</span>)</th>
+                  <th class="num-col">% of Monthly Net Income</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody"></tbody>
+              <tfoot id="expensesTableFoot"></tfoot>
+            </table>
+          </div>
+
+          <div class="empty-log" id="emptyExpensesState" hidden>
+            <p class="empty-log-title">No expenses logged for this period.</p>
+          </div>
+        </section>
+      </section>
     </main>
   </div>
 
@@ -733,6 +898,18 @@
           </form>
         </section>
 
+        <!-- Expense Categories Management -->
+        <section class="settings-section">
+          <h3 class="settings-heading">Categorie spese</h3>
+          <div class="employers-list" id="settingsCategoriesList"></div>
+
+          <form id="addCategorySettingsForm" class="add-category-row">
+            <input type="text" id="newCategoryName" class="text-input" placeholder="Nuova categoria (es. Palestra)" required maxlength="30" />
+            <input type="color" id="newCategoryColor" class="color-input" value="#EC4899" title="Colore categoria" />
+            <button type="submit" class="btn btn-outline btn-sm">Aggiungi</button>
+          </form>
+        </section>
+
         <!-- Data Backup & Reset -->
         <section class="settings-section">
           <h3 class="settings-heading">Dati e backup locale</h3>
@@ -770,6 +947,57 @@
         <div class="modal-footer-actions">
           <button type="button" class="btn btn-ghost btn-sm" id="cancelQuickEmployerBtn">Annulla</button>
           <button type="submit" class="btn btn-primary btn-sm">Salva e seleziona</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div class="modal-backdrop" id="expenseModal" hidden role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="expenseModalTitle">Add Expense</h2>
+        <button type="button" class="btn-close" id="closeExpenseModalBtn" aria-label="Close">&times;</button>
+      </div>
+      <form id="expenseForm" class="modal-body" novalidate>
+        <input type="hidden" id="editingExpenseId" value="" />
+
+        <div class="form-group">
+          <label for="expenseTitle" class="field-label">Title</label>
+          <input type="text" id="expenseTitle" class="text-input" placeholder="e.g. Netto groceries" required maxlength="80" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="expenseAmount" class="field-label">Amount (<span class="currency-unit">DKK</span>)</label>
+            <input type="number" id="expenseAmount" class="text-input" min="0.01" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label for="expenseDate" class="field-label">Date</label>
+            <input type="date" id="expenseDate" class="text-input" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="expenseCategory" class="field-label">Category</label>
+          <div class="select-with-action">
+            <select id="expenseCategory" class="select-input" required></select>
+            <button type="button" class="btn btn-outline btn-sm" id="quickAddCategoryBtn" title="Create new category">+ New</button>
+          </div>
+        </div>
+
+        <div class="quick-cat-inline" id="quickCategoryInlineBox" hidden>
+          <input type="text" id="quickCatName" class="text-input compact" placeholder="New category name" maxlength="30" />
+          <input type="color" id="quickCatColor" class="color-input" value="#EC4899" title="Category color" />
+          <button type="button" class="btn btn-primary btn-sm" id="saveQuickCatBtn">Add</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelQuickCatBtn">Cancel</button>
+        </div>
+
+        <div class="form-error" id="expenseFormErrorMsg" hidden></div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelExpenseBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="submitExpenseBtn">Save Expense</button>
         </div>
       </form>
     </div>

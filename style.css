@@ -2193,12 +2193,168 @@ textarea:focus-visible {
 }
 
 /* ==========================================================================
+   Expenses View, Header Section Toggle & Category Badges
+   ========================================================================== */
+
+.page-heading-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.header-section-toggle {
+  padding: 3px;
+}
+
+.header-section-toggle .seg-btn {
+  padding: 5px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.mobile-section-toggle {
+  margin-left: auto;
+  margin-right: 4px;
+}
+
+.mobile-section-toggle .seg-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+.expenses-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.expenses-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.exp-pct-mini-bar {
+  width: 100%;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.exp-pct-mini-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--green), var(--accent));
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exp-pct-mini-fill.is-warn {
+  background: linear-gradient(90deg, var(--amber), #f59e0b);
+}
+
+.exp-pct-mini-fill.is-danger {
+  background: linear-gradient(90deg, var(--red), #ef4444);
+}
+
+.accent-red {
+  color: var(--red);
+}
+
+.expenses-charts-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.95fr) minmax(340px, 1.35fr);
+  gap: 16px;
+}
+
+.expenses-charts-grid .donut-panel {
+  align-items: stretch;
+  gap: 12px;
+}
+
+.expenses-charts-grid .canvas-wrap-donut {
+  margin: 0 auto;
+}
+
+.expense-category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--cat-border, var(--border));
+  background-color: var(--cat-bg, var(--surface-subtle));
+  color: var(--cat-color, var(--text-primary));
+  white-space: nowrap;
+}
+
+.expense-title-cell {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.select-with-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.select-with-action .select-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.quick-cat-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-highlight);
+}
+
+.quick-cat-inline[hidden] {
+  display: none;
+}
+
+.category-setting-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.add-category-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 
 @media (max-width: 1240px) {
   .charts-grid,
   .charts-grid.two-cols {
+    grid-template-columns: 1fr;
+  }
+  .expenses-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .expenses-charts-grid {
     grid-template-columns: 1fr;
   }
   .home-grid {
@@ -2258,11 +2414,20 @@ textarea:focus-visible {
     margin-left: 0;
     padding: 16px 14px 36px;
   }
+  .header-section-toggle {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
   .user-email-chip {
     display: none;
+  }
+  .expenses-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .quick-cat-inline {
+    grid-template-columns: minmax(0, 1fr) 36px;
   }
   .donuts-split,
   .settings-grid-2,

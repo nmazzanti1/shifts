@@ -67,6 +67,16 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     { id: 'italgastro', name: 'Italgastro', hourlyRate: 140, color: '#EA580C' }
   ];
 
+  const DEFAULT_EXPENSE_CATEGORIES = [
+    { id: 'cat_housing', name: 'Housing', color: '#2563EB' },
+    { id: 'cat_groceries', name: 'Groceries', color: '#10B981' },
+    { id: 'cat_transport', name: 'Transport', color: '#F59E0B' },
+    { id: 'cat_dining', name: 'Dining & Coffee', color: '#EC4899' },
+    { id: 'cat_utilities', name: 'Utilities', color: '#8B5CF6' },
+    { id: 'cat_leisure', name: 'Leisure', color: '#06B6D4' },
+    { id: 'cat_other', name: 'Other', color: '#64748B' }
+  ];
+
   const DEFAULT_SETTINGS = {
     currency: 'DKK',
     taxRate: 38,
@@ -229,6 +239,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     employers: [],
     presets: [],
     shifts: [],
+    expenseCategories: [],
+    expenses: [],
     uiState: null,
     draft: null,
     updatedAt: 0
@@ -243,7 +255,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   let idbPromise = null;
 
   const ui = {
-    activeView: 'home', // 'home' | 'dashboard'
+    activeView: 'home', // 'home' | 'dashboard' | 'expenses'
+    lastShiftsView: 'home', // 'home' | 'dashboard'
     periodType: 'month', // 'week' | 'month' | 'year' | 'all'
     anchorDate: new Date(),
     employerFilter: 'all',
@@ -252,7 +265,11 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     sortDir: 'desc',
     granularity: 'week', // 'day' | 'week' | 'month'
     shiftsGranularity: 'week', // 'day' | 'week' | 'month'
-    editingId: null
+    editingId: null,
+    expenseMonthDate: new Date(),
+    expenseCategoryFilter: 'all',
+    expenseGranularity: 'day', // 'day' | 'week' | 'month'
+    editingExpenseId: null
   };
 
   let trendHitItems = [];
@@ -263,6 +280,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   let hoveredEmployerShiftsIndex = -1;
   let hoveredEmployerHoursSlice = -1;
   let hoveredEmployerPaySlice = -1;
+  let expenseDonutSlices = [];
+  let hoveredExpenseDonutSlice = -1;
+  let expenseTimeHitItems = [];
+  let hoveredExpenseTimeIndex = -1;
 
   function normalizeVisiblePanels(rawPanels) {
     const out = { ...DEFAULT_VISIBLE_PANELS };
@@ -332,6 +353,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   function captureUiState() {
     return {
       activeView: ui.activeView,
+      lastShiftsView: ui.lastShiftsView,
       periodType: ui.periodType,
       anchorDateISO: toISODate(ui.anchorDate),
       employerFilter: ui.employerFilter,
@@ -339,13 +361,25 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       sortKey: ui.sortKey,
       sortDir: ui.sortDir,
       granularity: ui.granularity,
-      shiftsGranularity: ui.shiftsGranularity
+      shiftsGranularity: ui.shiftsGranularity,
+      expenseCategoryFilter: ui.expenseCategoryFilter,
+      expenseGranularity: ui.expenseGranularity
     };
   }
 
   function applyUiState(savedUi) {
     if (!savedUi || typeof savedUi !== 'object') return;
-    ui.activeView = savedUi.activeView === 'dashboard' ? 'dashboard' : 'home';
+    if (savedUi.lastShiftsView === 'dashboard' || savedUi.lastShiftsView === 'home') {
+      ui.lastShiftsView = savedUi.lastShiftsView;
+    }
+    if (['home', 'dashboard', 'expenses'].includes(savedUi.activeView)) {
+      ui.activeView = savedUi.activeView;
+      if (savedUi.activeView === 'home' || savedUi.activeView === 'dashboard') {
+        ui.lastShiftsView = savedUi.activeView;
+      }
+    } else {
+      ui.activeView = 'home';
+    }
     if (['week', 'month', 'year', 'all'].includes(savedUi.periodType)) {
       ui.periodType = savedUi.periodType;
     }
@@ -370,6 +404,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
     if (['day', 'week', 'month'].includes(savedUi.shiftsGranularity)) {
       ui.shiftsGranularity = savedUi.shiftsGranularity;
+    }
+    if (typeof savedUi.expenseCategoryFilter === 'string') {
+      ui.expenseCategoryFilter = savedUi.expenseCategoryFilter;
+    }
+    if (['day', 'week', 'month'].includes(savedUi.expenseGranularity)) {
+      ui.expenseGranularity = savedUi.expenseGranularity;
     }
   }
 
@@ -405,6 +445,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     state.shifts = Array.isArray(parsed.shifts)
       ? parsed.shifts.map(normalizeShift)
       : [];
+    state.expenseCategories = Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
+      ? parsed.expenseCategories.map(normalizeExpenseCategory)
+      : DEFAULT_EXPENSE_CATEGORIES.map((c) => ({ ...c }));
+    state.expenses = Array.isArray(parsed.expenses)
+      ? parsed.expenses.map(normalizeExpense)
+      : [];
     state.uiState = parsed.uiState || null;
     state.draft = parsed.draft && typeof parsed.draft === 'object' ? parsed.draft : null;
     state.updatedAt = Number(parsed.updatedAt) || Date.now();
@@ -417,6 +463,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       employers: DEFAULT_EMPLOYERS.map((e) => ({ ...e })),
       presets: DEFAULT_PRESETS.map((p) => ({ ...p })),
       shifts: [],
+      expenseCategories: DEFAULT_EXPENSE_CATEGORIES.map((c) => ({ ...c })),
+      expenses: [],
       uiState: captureUiState(),
       draft: null,
       updatedAt: 0
@@ -468,6 +516,27 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       baseRateSnapshot: Math.max(0, Number(s.baseRateSnapshot) || 0),
       notes: String(s.notes || ''),
       isSample: Boolean(s.isSample || legacyTags.includes('Esempio'))
+    };
+  }
+
+  function normalizeExpenseCategory(c) {
+    return {
+      id: String(c.id || generateId('cat')),
+      name: String(c.name || 'Other').trim() || 'Other',
+      color: typeof c.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : '#64748B'
+    };
+  }
+
+  function normalizeExpense(e) {
+    const rawDate = String(e.date || '');
+    const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : toISODate(new Date());
+    const amountNum = Number(e.amount);
+    return {
+      id: String(e.id || generateId('exp')),
+      title: String(e.title || 'Expense').trim() || 'Expense',
+      amount: Number.isFinite(amountNum) && amountNum > 0 ? amountNum : 0,
+      category: String(e.category || 'Other').trim() || 'Other',
+      date: safeDate
     };
   }
 
@@ -534,6 +603,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         employers: state.employers,
         presets: state.presets,
         shifts: state.shifts,
+        expenseCategories: state.expenseCategories,
+        expenses: state.expenses,
         updatedAt: state.updatedAt
       }));
     } catch (_) {
@@ -551,6 +622,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       employers: state.employers,
       presets: state.presets,
       shifts: state.shifts,
+      expenseCategories: state.expenseCategories,
+      expenses: state.expenses,
       updatedAt: state.updatedAt,
       clientWriteId: writeId
     };
@@ -1010,15 +1083,23 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     closeSidebarBtn: document.getElementById('closeSidebarBtn'),
     mobileViewLabel: document.getElementById('mobileViewLabel'),
     mobileThemeBtn: document.getElementById('mobileThemeBtn'),
+    mobileTabShiftsBtn: document.getElementById('mobileTabShiftsBtn'),
+    mobileTabExpensesBtn: document.getElementById('mobileTabExpensesBtn'),
     navHomeBtn: document.getElementById('navHomeBtn'),
     navDashboardBtn: document.getElementById('navDashboardBtn'),
+    navExpensesBtn: document.getElementById('navExpensesBtn'),
     exportMenuBtn: document.getElementById('exportMenuBtn'),
     exportSubmenu: document.getElementById('exportSubmenu'),
     pageTitle: document.getElementById('pageTitle'),
+    tabShiftsBtn: document.getElementById('tabShiftsBtn'),
+    tabExpensesBtn: document.getElementById('tabExpensesBtn'),
+    shiftsFilterBar: document.getElementById('shiftsFilterBar'),
     homeView: document.getElementById('homeView'),
     dashboardView: document.getElementById('dashboardView'),
+    expensesView: document.getElementById('expensesView'),
 
     exportCsvBtn: document.getElementById('exportCsvBtn'),
+    exportExpensesCsvBtn: document.getElementById('exportExpensesCsvBtn'),
     exportJsonBtn: document.getElementById('exportJsonBtn'),
     importJsonBtn: document.getElementById('importJsonBtn'),
     importJsonInput: document.getElementById('importJsonInput'),
@@ -1139,6 +1220,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     newEmployerName: document.getElementById('newEmployerName'),
     newEmployerRate: document.getElementById('newEmployerRate'),
     newEmployerColor: document.getElementById('newEmployerColor'),
+    settingsCategoriesList: document.getElementById('settingsCategoriesList'),
+    addCategorySettingsForm: document.getElementById('addCategorySettingsForm'),
+    newCategoryName: document.getElementById('newCategoryName'),
+    newCategoryColor: document.getElementById('newCategoryColor'),
     settingsRestoreSamplesBtn: document.getElementById('settingsRestoreSamplesBtn'),
     settingsClearAllBtn: document.getElementById('settingsClearAllBtn'),
 
@@ -1150,6 +1235,58 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     quickEmpRate: document.getElementById('quickEmpRate'),
     quickEmpColor: document.getElementById('quickEmpColor'),
 
+    prevExpenseMonthBtn: document.getElementById('prevExpenseMonthBtn'),
+    nextExpenseMonthBtn: document.getElementById('nextExpenseMonthBtn'),
+    todayExpenseMonthBtn: document.getElementById('todayExpenseMonthBtn'),
+    currentExpenseMonthLabel: document.getElementById('currentExpenseMonthLabel'),
+    addExpenseBtn: document.getElementById('addExpenseBtn'),
+    expKpiCountBadge: document.getElementById('expKpiCountBadge'),
+    expKpiTotal: document.getElementById('expKpiTotal'),
+    expKpiTotalEur: document.getElementById('expKpiTotalEur'),
+    expKpiTotalSub: document.getElementById('expKpiTotalSub'),
+    expKpiNetIncome: document.getElementById('expKpiNetIncome'),
+    expKpiNetIncomeEur: document.getElementById('expKpiNetIncomeEur'),
+    expKpiNetIncomeSub: document.getElementById('expKpiNetIncomeSub'),
+    expKpiPctSpent: document.getElementById('expKpiPctSpent'),
+    expPctBarFill: document.getElementById('expPctBarFill'),
+    expKpiPctSpentSub: document.getElementById('expKpiPctSpentSub'),
+    expKpiRemaining: document.getElementById('expKpiRemaining'),
+    expKpiRemainingEur: document.getElementById('expKpiRemainingEur'),
+    expKpiRemainingSub: document.getElementById('expKpiRemainingSub'),
+    expensesChartsGrid: document.getElementById('expensesChartsGrid'),
+    expenseCategoryDonut: document.getElementById('expenseCategoryDonut'),
+    expenseCategoryCenter: document.getElementById('expenseCategoryCenter'),
+    expenseCategoryLegend: document.getElementById('expenseCategoryLegend'),
+    expenseDonutTooltip: document.getElementById('expenseDonutTooltip'),
+    expenseGranularityButtons: document.querySelectorAll('.seg-btn[data-expense-granularity]'),
+    expenseTimeChart: document.getElementById('expenseTimeChart'),
+    expenseTimeTooltip: document.getElementById('expenseTimeTooltip'),
+    expenseTimeEmptyState: document.getElementById('expenseTimeEmptyState'),
+    expenseCountBadge: document.getElementById('expenseCountBadge'),
+    expenseCategoryFilter: document.getElementById('expenseCategoryFilter'),
+    expensesTableBody: document.getElementById('expensesTableBody'),
+    expensesTableFoot: document.getElementById('expensesTableFoot'),
+    emptyExpensesState: document.getElementById('emptyExpensesState'),
+
+    expenseModal: document.getElementById('expenseModal'),
+    expenseModalTitle: document.getElementById('expenseModalTitle'),
+    closeExpenseModalBtn: document.getElementById('closeExpenseModalBtn'),
+    expenseForm: document.getElementById('expenseForm'),
+    editingExpenseId: document.getElementById('editingExpenseId'),
+    expenseTitle: document.getElementById('expenseTitle'),
+    expenseAmount: document.getElementById('expenseAmount'),
+    expenseDate: document.getElementById('expenseDate'),
+    expenseCategory: document.getElementById('expenseCategory'),
+    quickAddCategoryBtn: document.getElementById('quickAddCategoryBtn'),
+    quickCategoryInlineBox: document.getElementById('quickCategoryInlineBox'),
+    quickCatName: document.getElementById('quickCatName'),
+    quickCatColor: document.getElementById('quickCatColor'),
+    saveQuickCatBtn: document.getElementById('saveQuickCatBtn'),
+    cancelQuickCatBtn: document.getElementById('cancelQuickCatBtn'),
+    expenseFormErrorMsg: document.getElementById('expenseFormErrorMsg'),
+    cancelExpenseBtn: document.getElementById('cancelExpenseBtn'),
+    submitExpenseBtn: document.getElementById('submitExpenseBtn'),
+
     toastContainer: document.getElementById('toastContainer')
   };
 
@@ -1158,17 +1295,46 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   // =========================================================================
 
   function setActiveView(view, persist = true) {
-    ui.activeView = view === 'dashboard' ? 'dashboard' : 'home';
+    if (view === 'expenses') {
+      ui.activeView = 'expenses';
+    } else if (view === 'dashboard') {
+      ui.activeView = 'dashboard';
+      ui.lastShiftsView = 'dashboard';
+    } else {
+      ui.activeView = 'home';
+      ui.lastShiftsView = 'home';
+    }
+
     const isDash = ui.activeView === 'dashboard';
+    const isExp = ui.activeView === 'expenses';
+    const isHome = ui.activeView === 'home';
 
-    els.homeView.hidden = isDash;
+    els.homeView.hidden = !isHome;
     els.dashboardView.hidden = !isDash;
+    if (els.expensesView) els.expensesView.hidden = !isExp;
+    if (els.shiftsFilterBar) els.shiftsFilterBar.hidden = isExp;
 
-    els.navHomeBtn.classList.toggle('active', !isDash);
+    els.navHomeBtn.classList.toggle('active', isHome);
     els.navDashboardBtn.classList.toggle('active', isDash);
+    if (els.navExpensesBtn) els.navExpensesBtn.classList.toggle('active', isExp);
 
-    els.pageTitle.textContent = isDash ? 'Dashboard' : 'Home';
-    els.mobileViewLabel.textContent = isDash ? 'Dashboard' : 'Home';
+    [
+      [els.tabShiftsBtn, els.tabExpensesBtn],
+      [els.mobileTabShiftsBtn, els.mobileTabExpensesBtn]
+    ].forEach(([shiftsBtn, expBtn]) => {
+      if (shiftsBtn) {
+        shiftsBtn.classList.toggle('active', !isExp);
+        shiftsBtn.setAttribute('aria-selected', String(!isExp));
+      }
+      if (expBtn) {
+        expBtn.classList.toggle('active', isExp);
+        expBtn.setAttribute('aria-selected', String(isExp));
+      }
+    });
+
+    const label = isExp ? 'Expenses' : (isDash ? 'Dashboard' : 'Home');
+    els.pageTitle.textContent = label;
+    if (els.mobileViewLabel) els.mobileViewLabel.textContent = label;
 
     closeMobileSidebar();
 
@@ -1183,6 +1349,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         renderTrendChart(periodShifts);
         renderEmployerShiftsChart(periodShifts);
         renderDonutCharts(periodShifts);
+      });
+    } else if (isExp) {
+      requestAnimationFrame(() => {
+        renderExpensesCharts();
       });
     }
   }
@@ -2220,6 +2390,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     applyTheme();
     updateCurrencyUnits();
     renderEmployerSelects();
+    renderExpenseCategorySelects();
     renderPeriodHeader();
     updateLiveFormPreview();
     applyPanelVisibility();
@@ -2228,11 +2399,565 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     renderShiftsTable(periodShifts);
     renderKPIs(periodShifts);
     renderMonthlyGoal();
+    renderExpensesPage();
     if (ui.activeView === 'dashboard') {
       renderTrendChart(periodShifts);
       renderEmployerShiftsChart(periodShifts);
       renderDonutCharts(periodShifts);
     }
+  }
+
+  // =========================================================================
+  // Expenses: Calculations, Rendering, Charts & Modal
+  // =========================================================================
+
+  function getMonthKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}`;
+  }
+
+  function getCategoryByName(name) {
+    const clean = String(name || '').trim().toLowerCase();
+    const match = state.expenseCategories.find((c) => c.name.toLowerCase() === clean);
+    return match || { id: 'custom', name: String(name || 'Other').trim() || 'Other', color: '#64748B' };
+  }
+
+  function getAllExpenseCategoryNames() {
+    const seen = new Set();
+    const out = [];
+    for (const cat of state.expenseCategories) {
+      const key = cat.name.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(cat.name);
+      }
+    }
+    for (const exp of state.expenses) {
+      const key = String(exp.category || '').trim().toLowerCase();
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        out.push(exp.category.trim());
+      }
+    }
+    return out;
+  }
+
+  function getMonthlyNetIncomeForMonthKey(monthKey) {
+    let netIncome = 0;
+    let shiftCount = 0;
+    for (const s of state.shifts) {
+      if (String(s.date || '').startsWith(monthKey)) {
+        netIncome += computeShiftMetrics(s).netPay;
+        shiftCount += 1;
+      }
+    }
+    return { netIncome, shiftCount };
+  }
+
+  function getMonthExpenses(monthKey) {
+    return state.expenses.filter((e) => String(e.date || '').startsWith(monthKey));
+  }
+
+  function formatPercentOfNet(amount, monthlyNetIncome) {
+    if (!Number.isFinite(monthlyNetIncome) || monthlyNetIncome <= 0) {
+      return 'N/A';
+    }
+    return `${formatNumberIT((amount / monthlyNetIncome) * 100, 1)}%`;
+  }
+
+  function renderExpenseCategorySelects() {
+    if (!els.expenseCategoryFilter && !els.expenseCategory) return;
+    const names = getAllExpenseCategoryNames();
+
+    if (els.expenseCategoryFilter) {
+      const prevFilter = ui.expenseCategoryFilter || els.expenseCategoryFilter.value || 'all';
+      els.expenseCategoryFilter.innerHTML = '<option value="all">All Categories</option>';
+      for (const name of names) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        els.expenseCategoryFilter.appendChild(opt);
+      }
+      if (prevFilter === 'all' || names.some((n) => n === prevFilter)) {
+        els.expenseCategoryFilter.value = prevFilter;
+        ui.expenseCategoryFilter = prevFilter;
+      } else {
+        els.expenseCategoryFilter.value = 'all';
+        ui.expenseCategoryFilter = 'all';
+      }
+    }
+
+    if (els.expenseCategory) {
+      const prevCat = els.expenseCategory.value;
+      els.expenseCategory.innerHTML = '';
+      for (const cat of state.expenseCategories) {
+        const opt = document.createElement('option');
+        opt.value = cat.name;
+        opt.textContent = cat.name;
+        els.expenseCategory.appendChild(opt);
+      }
+      for (const name of names) {
+        if (!state.expenseCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          els.expenseCategory.appendChild(opt);
+        }
+      }
+      if (prevCat && Array.from(els.expenseCategory.options).some((o) => o.value === prevCat)) {
+        els.expenseCategory.value = prevCat;
+      } else if (els.expenseCategory.options.length > 0) {
+        els.expenseCategory.selectedIndex = 0;
+      }
+    }
+  }
+
+  function buildCategoryBadgeHtml(categoryName) {
+    const cat = getCategoryByName(categoryName);
+    const { r, g, b } = hexToRgb(cat.color);
+    const isDark = state.settings.theme === 'dark';
+    const bg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.2 : 0.12})`;
+    const border = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.42 : 0.3})`;
+    const style = `--cat-bg:${bg};--cat-border:${border};--cat-color:${cat.color};`;
+    return `<span class="expense-category-badge" style="${style}"><span class="emp-dot" style="background:${cat.color}"></span><span>${escapeHtml(cat.name)}</span></span>`;
+  }
+
+  function renderExpensesPage() {
+    if (!els.expensesView) return;
+
+    const cur = state.settings.currency;
+    const showEur = isDkkCurrency();
+    const mDate = ui.expenseMonthDate || new Date();
+    const monthKey = getMonthKey(mDate);
+
+    if (els.currentExpenseMonthLabel) {
+      els.currentExpenseMonthLabel.textContent = `${MONTH_NAMES_IT[mDate.getMonth()]} ${mDate.getFullYear()}`;
+    }
+
+    const monthExpenses = getMonthExpenses(monthKey);
+    const totalExpenses = monthExpenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+    const { netIncome, shiftCount } = getMonthlyNetIncomeForMonthKey(monthKey);
+    const remaining = netIncome - totalExpenses;
+
+    // Summary Strip
+    els.expKpiCountBadge.textContent = `${monthExpenses.length} ${monthExpenses.length === 1 ? 'expense' : 'expenses'}`;
+    els.expKpiTotal.textContent = formatCurrency(totalExpenses, cur);
+    els.expKpiTotalEur.textContent = formatEur(totalExpenses);
+    els.expKpiTotalEur.hidden = !showEur;
+
+    els.expKpiNetIncome.textContent = formatCurrency(netIncome, cur);
+    els.expKpiNetIncomeEur.textContent = formatEur(netIncome);
+    els.expKpiNetIncomeEur.hidden = !showEur;
+    const taxPctStr = formatNumberIT(state.settings.taxRate, state.settings.taxRate % 1 === 0 ? 0 : 1);
+    els.expKpiNetIncomeSub.textContent = `From ${shiftCount} ${shiftCount === 1 ? 'shift' : 'shifts'} (-${taxPctStr}% tax)`;
+
+    const pctText = formatPercentOfNet(totalExpenses, netIncome);
+    els.expKpiPctSpent.textContent = pctText;
+    const hasNet = Number.isFinite(netIncome) && netIncome > 0;
+    const rawPct = hasNet ? (totalExpenses / netIncome) * 100 : 0;
+    const clampedPct = Math.min(100, Math.max(0, rawPct));
+    els.expPctBarFill.style.width = `${clampedPct.toFixed(1)}%`;
+    els.expPctBarFill.classList.toggle('is-warn', hasNet && rawPct >= 60 && rawPct < 90);
+    els.expPctBarFill.classList.toggle('is-danger', hasNet && rawPct >= 90);
+    els.expKpiPctSpent.classList.toggle('accent-red', hasNet && rawPct >= 100);
+    els.expKpiPctSpentSub.textContent = hasNet ? 'Share of monthly net pay' : 'No net income logged this month';
+
+    els.expKpiRemaining.textContent = formatCurrency(remaining, cur);
+    els.expKpiRemaining.classList.toggle('accent-green', remaining >= 0 && netIncome > 0);
+    els.expKpiRemaining.classList.toggle('accent-red', remaining < 0);
+    els.expKpiRemainingEur.textContent = formatEur(remaining);
+    els.expKpiRemainingEur.hidden = !showEur;
+    els.expKpiRemainingSub.textContent = remaining < 0 ? 'Over monthly net income' : 'Net income minus expenses';
+
+    renderExpensesTable(monthExpenses, netIncome);
+
+    if (ui.activeView === 'expenses') {
+      renderExpensesCharts(monthExpenses);
+    }
+  }
+
+  function renderExpensesTable(monthExpenses, netIncome) {
+    const cur = state.settings.currency;
+    const showEur = isDkkCurrency();
+    const filterVal = ui.expenseCategoryFilter || 'all';
+
+    const filtered = monthExpenses
+      .filter((e) => filterVal === 'all' || e.category.toLowerCase() === filterVal.toLowerCase())
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+    els.expenseCountBadge.textContent = String(filtered.length);
+    els.expensesTableBody.innerHTML = '';
+    els.expensesTableFoot.innerHTML = '';
+
+    if (filtered.length === 0) {
+      els.emptyExpensesState.hidden = false;
+      return;
+    }
+    els.emptyExpensesState.hidden = true;
+
+    let filteredTotal = 0;
+    for (const exp of filtered) {
+      const amount = Number(exp.amount) || 0;
+      filteredTotal += amount;
+      const disp = formatDateDisplay(exp.date);
+      const pctStr = formatPercentOfNet(amount, netIncome);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="expense-title-cell">${escapeHtml(exp.title)}</td>
+        <td>
+          <div class="date-cell">
+            <span class="date-main">${disp.dateStr}</span>
+            <span class="date-sub">${disp.weekday}</span>
+          </div>
+        </td>
+        <td>${buildCategoryBadgeHtml(exp.category)}</td>
+        <td class="num-col">
+          <div><strong>${formatCurrency(amount, cur)}</strong></div>
+          ${showEur ? `<div class="eur-sub">${escapeHtml(formatEur(amount))}</div>` : ''}
+        </td>
+        <td class="num-col">${escapeHtml(pctStr)}</td>
+        <td class="actions-col">
+          <div class="row-actions">
+            <button type="button" class="btn-row-action edit" data-expense-action="edit" data-id="${escapeHtml(exp.id)}" title="Edit expense" aria-label="Edit expense">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </button>
+            <button type="button" class="btn-row-action delete" data-expense-action="delete" data-id="${escapeHtml(exp.id)}" title="Delete expense" aria-label="Delete expense">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </td>
+      `;
+      els.expensesTableBody.appendChild(tr);
+    }
+
+    const totalPctStr = formatPercentOfNet(filteredTotal, netIncome);
+    const footTr = document.createElement('tr');
+    footTr.innerHTML = `
+      <td colspan="3">Total (${filtered.length} ${filtered.length === 1 ? 'expense' : 'expenses'})</td>
+      <td class="num-col">
+        <div>${formatCurrency(filteredTotal, cur)}</div>
+        ${showEur ? `<div class="eur-sub">${escapeHtml(formatEur(filteredTotal))}</div>` : ''}
+      </td>
+      <td class="num-col">${escapeHtml(totalPctStr)}</td>
+      <td></td>
+    `;
+    els.expensesTableFoot.appendChild(footTr);
+  }
+
+  function renderExpenseCategoryDonut(monthExpenses) {
+    if (ui.activeView !== 'expenses' || !els.expenseCategoryDonut) return;
+    const cur = state.settings.currency;
+    const showEur = isDkkCurrency();
+
+    const byCat = new Map();
+    let total = 0;
+    for (const exp of monthExpenses) {
+      const cat = getCategoryByName(exp.category);
+      const amount = Number(exp.amount) || 0;
+      total += amount;
+      const key = cat.name.toLowerCase();
+      const prev = byCat.get(key) || { name: cat.name, color: cat.color, total: 0, count: 0 };
+      prev.total += amount;
+      prev.count += 1;
+      byCat.set(key, prev);
+    }
+
+    const slicesRaw = Array.from(byCat.values())
+      .filter((c) => c.total > 0)
+      .sort((a, b) => b.total - a.total)
+      .map((c, idx) => ({
+        label: c.name,
+        value: c.total,
+        extra: `${c.count} ${c.count === 1 ? 'expense' : 'expenses'}`,
+        color: c.color,
+        hovered: idx === hoveredExpenseDonutSlice
+      }));
+
+    expenseDonutSlices = renderDonut(
+      els.expenseCategoryDonut,
+      els.expenseCategoryCenter,
+      els.expenseCategoryLegend,
+      slicesRaw,
+      `${formatNumberIT(total, 0)} ${cur}`,
+      showEur ? formatEur(total, 0) : 'Monthly total',
+      (v) => `${formatNumberIT(v, 2)} ${cur}`,
+      showEur ? (v) => formatEur(v, 2) : null
+    );
+  }
+
+  function buildExpenseTimeBuckets(monthExpenses) {
+    const map = new Map();
+    const gran = ui.expenseGranularity || 'day';
+    const sourceList = gran === 'month' ? state.expenses : monthExpenses;
+
+    for (const exp of sourceList) {
+      const d = parseISODate(exp.date);
+      const amount = Number(exp.amount) || 0;
+      let key = exp.date;
+      let label = '';
+
+      if (gran === 'day') {
+        key = exp.date;
+        label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+      } else if (gran === 'week') {
+        const mon = getMondayOfWeek(d);
+        key = toISODate(mon);
+        label = `W${getISOWeekNumber(d)}`;
+      } else {
+        key = exp.date.slice(0, 7);
+        label = `${MONTH_SHORT_IT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+      }
+
+      const bucket = map.get(key) || { key, label, total: 0, count: 0 };
+      bucket.total += amount;
+      bucket.count += 1;
+      map.set(key, bucket);
+    }
+
+    return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+  }
+
+  function renderExpenseTimeChart(monthExpenses) {
+    if (ui.activeView !== 'expenses' || !els.expenseTimeChart) return;
+
+    els.expenseGranularityButtons.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.expenseGranularity === ui.expenseGranularity);
+    });
+
+    const buckets = buildExpenseTimeBuckets(monthExpenses);
+    const { ctx, width, height } = setupCanvas(els.expenseTimeChart);
+    ctx.clearRect(0, 0, width, height);
+    expenseTimeHitItems = [];
+
+    if (buckets.length === 0) {
+      els.expenseTimeEmptyState.hidden = false;
+      return;
+    }
+    els.expenseTimeEmptyState.hidden = true;
+
+    const colors = getChartColors();
+    const selectedMonthKey = getMonthKey(ui.expenseMonthDate || new Date());
+    const pad = { top: 18, right: 16, bottom: 32, left: 56 };
+    const plotW = Math.max(40, width - pad.left - pad.right);
+    const plotH = Math.max(40, height - pad.top - pad.bottom);
+
+    const maxRaw = Math.max(50, ...buckets.map((b) => b.total));
+    const maxVal = Math.ceil(maxRaw * 1.15 / 50) * 50;
+    const steps = 4;
+
+    ctx.font = '11px Inter, system-ui, sans-serif';
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= steps; i++) {
+      const ratio = i / steps;
+      const y = pad.top + plotH - ratio * plotH;
+
+      ctx.strokeStyle = colors.border;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + plotW, y);
+      ctx.stroke();
+
+      const tickVal = Math.round(maxVal * ratio);
+      ctx.fillStyle = colors.textMuted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tickVal.toLocaleString('it-IT'), pad.left - 8, y);
+    }
+
+    const groupW = plotW / buckets.length;
+    const barW = Math.min(46, Math.max(10, groupW * 0.54));
+
+    buckets.forEach((b, idx) => {
+      const centerX = pad.left + groupW * (idx + 0.5);
+      const isHovered = idx === hoveredExpenseTimeIndex;
+      const isSelectedMonth = ui.expenseGranularity === 'month' && b.key === selectedMonthKey;
+
+      if (isHovered) {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.fillRect(pad.left + groupW * idx + 2, pad.top, groupW - 4, plotH);
+      }
+
+      const barH = (b.total / maxVal) * plotH;
+      const barX = centerX - barW / 2;
+      const barY = pad.top + plotH - barH;
+
+      ctx.fillStyle = isSelectedMonth || isHovered ? '#EC4899' : '#2563EB';
+      drawRoundedTopRect(ctx, barX, barY, barW, barH, 5);
+
+      const labelStep = buckets.length > 14 ? Math.ceil(buckets.length / 10) : 1;
+      if (idx % labelStep === 0 || idx === buckets.length - 1) {
+        ctx.fillStyle = colors.textMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(b.label, centerX, pad.top + plotH + 9);
+      }
+
+      expenseTimeHitItems.push({
+        index: idx,
+        xStart: pad.left + groupW * idx,
+        xEnd: pad.left + groupW * (idx + 1),
+        bucket: b
+      });
+    });
+  }
+
+  function renderExpensesCharts(monthExpensesOverride) {
+    if (ui.activeView !== 'expenses') return;
+    const monthKey = getMonthKey(ui.expenseMonthDate || new Date());
+    const monthExpenses = monthExpensesOverride || getMonthExpenses(monthKey);
+    renderExpenseCategoryDonut(monthExpenses);
+    renderExpenseTimeChart(monthExpenses);
+  }
+
+  function openExpenseModal(expenseToEdit = null) {
+    if (!els.expenseModal) return;
+    renderExpenseCategorySelects();
+    els.expenseFormErrorMsg.hidden = true;
+    els.quickCategoryInlineBox.hidden = true;
+    els.quickCatName.value = '';
+
+    if (expenseToEdit) {
+      ui.editingExpenseId = expenseToEdit.id;
+      els.editingExpenseId.value = expenseToEdit.id;
+      els.expenseModalTitle.textContent = 'Edit Expense';
+      els.submitExpenseBtn.textContent = 'Save Changes';
+      els.expenseTitle.value = expenseToEdit.title;
+      els.expenseAmount.value = String(expenseToEdit.amount);
+      els.expenseDate.value = expenseToEdit.date;
+      if (Array.from(els.expenseCategory.options).some((o) => o.value === expenseToEdit.category)) {
+        els.expenseCategory.value = expenseToEdit.category;
+      }
+    } else {
+      ui.editingExpenseId = null;
+      els.editingExpenseId.value = '';
+      els.expenseModalTitle.textContent = 'Add Expense';
+      els.submitExpenseBtn.textContent = 'Save Expense';
+      els.expenseTitle.value = '';
+      els.expenseAmount.value = '';
+      els.expenseDate.value = toISODate(new Date());
+      if (els.expenseCategory.options.length > 0) {
+        els.expenseCategory.selectedIndex = 0;
+      }
+    }
+
+    els.expenseModal.hidden = false;
+    setTimeout(() => els.expenseTitle.focus(), 30);
+  }
+
+  function closeExpenseModal() {
+    if (!els.expenseModal) return;
+    els.expenseModal.hidden = true;
+    els.quickCategoryInlineBox.hidden = true;
+    ui.editingExpenseId = null;
+  }
+
+  function handleQuickCreateCategory() {
+    const name = els.quickCatName.value.trim();
+    const color = els.quickCatColor.value || '#EC4899';
+    if (!name) {
+      showToast('Enter a category name.', 'error');
+      els.quickCatName.focus();
+      return;
+    }
+
+    const existing = state.expenseCategories.find((c) => c.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      els.expenseCategory.value = existing.name;
+      els.quickCategoryInlineBox.hidden = true;
+      els.quickCatName.value = '';
+      showToast(`Category "${existing.name}" already exists and was selected.`);
+      return;
+    }
+
+    const newCat = { id: generateId('cat'), name, color };
+    state.expenseCategories.push(newCat);
+    saveState();
+    renderExpenseCategorySelects();
+    els.expenseCategory.value = newCat.name;
+    els.quickCategoryInlineBox.hidden = true;
+    els.quickCatName.value = '';
+    if (!els.settingsModal.hidden) renderSettingsCategories();
+    showToast(`Category "${newCat.name}" added.`);
+  }
+
+  function handleExpenseFormSubmit(e) {
+    e.preventDefault();
+    els.expenseFormErrorMsg.hidden = true;
+
+    const title = els.expenseTitle.value.trim();
+    const amount = Number(els.expenseAmount.value);
+    const category = els.expenseCategory.value.trim();
+    const date = els.expenseDate.value;
+
+    if (!title) {
+      els.expenseFormErrorMsg.textContent = 'Please enter a title.';
+      els.expenseFormErrorMsg.hidden = false;
+      return;
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      els.expenseFormErrorMsg.textContent = 'Please enter an amount greater than 0.';
+      els.expenseFormErrorMsg.hidden = false;
+      return;
+    }
+    if (!category) {
+      els.expenseFormErrorMsg.textContent = 'Please choose a category.';
+      els.expenseFormErrorMsg.hidden = false;
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      els.expenseFormErrorMsg.textContent = 'Please select a valid date.';
+      els.expenseFormErrorMsg.hidden = false;
+      return;
+    }
+
+    if (ui.editingExpenseId) {
+      const idx = state.expenses.findIndex((exp) => exp.id === ui.editingExpenseId);
+      if (idx !== -1) {
+        state.expenses[idx] = { ...state.expenses[idx], title, amount, category, date };
+        ui.expenseMonthDate = parseISODate(date);
+        saveState();
+        closeExpenseModal();
+        updateAll();
+        showToast(`Expense "${title}" updated.`);
+        return;
+      }
+    }
+
+    const newExpense = {
+      id: generateId('exp'),
+      title,
+      amount,
+      category,
+      date
+    };
+    state.expenses.push(newExpense);
+    ui.expenseMonthDate = parseISODate(date);
+    saveState();
+    closeExpenseModal();
+    updateAll();
+    showToast(`Expense "${title}" added (${formatCurrency(amount, state.settings.currency)}).`);
+  }
+
+  function deleteExpenseById(id) {
+    const idx = state.expenses.findIndex((e) => e.id === id);
+    if (idx === -1) return;
+
+    const removed = state.expenses[idx];
+    state.expenses.splice(idx, 1);
+    saveState();
+    updateAll();
+
+    showToast('Expense deleted.', 'info', {
+      label: 'Undo',
+      onClick: () => {
+        state.expenses.splice(Math.min(idx, state.expenses.length), 0, removed);
+        saveState();
+        updateAll();
+      }
+    });
   }
 
   // =========================================================================
@@ -2503,11 +3228,61 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     showToast(`Esportati ${list.length} turni in CSV (separatore ;).`);
   }
 
+  function buildExpensesCsvContent(expensesToExport) {
+    const cur = state.settings.currency;
+    const headers = [
+      'Data',
+      'Titolo',
+      'Categoria',
+      `Importo (${cur})`,
+      'Importo (EUR)',
+      '% Netto mensile'
+    ];
+
+    const lines = [headers.map(csvEscape).join(';')];
+    const sorted = [...expensesToExport].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+
+    for (const exp of sorted) {
+      const disp = formatDateDisplay(exp.date);
+      const monthKey = exp.date.slice(0, 7);
+      const { netIncome } = getMonthlyNetIncomeForMonthKey(monthKey);
+      const pctStr = formatPercentOfNet(exp.amount, netIncome);
+
+      const row = [
+        disp.dateStr,
+        exp.title,
+        exp.category,
+        csvDecimal(exp.amount, 2),
+        csvDecimal(dkkToEur(exp.amount), 2),
+        pctStr
+      ];
+      lines.push(row.map(csvEscape).join(';'));
+    }
+
+    return '\uFEFF' + lines.join('\r\n');
+  }
+
+  function exportExpensesCSV() {
+    closeMobileSidebar();
+    const monthKey = getMonthKey(ui.expenseMonthDate || new Date());
+    const monthList = getMonthExpenses(monthKey);
+    const list = monthList.length > 0 ? monthList : state.expenses;
+    if (list.length === 0) {
+      showToast('Nessuna spesa da esportare in CSV.', 'error');
+      return;
+    }
+
+    const csv = buildExpensesCsvContent(list);
+    const dateSlug = toISODate(new Date());
+    triggerDownload(`spese_${dateSlug}.csv`, csv, 'text/csv;charset=utf-8');
+    showToast(`Esportate ${list.length} spese in CSV (separatore ;).`);
+  }
+
   function exportJSON() {
     closeMobileSidebar();
     const payload = {
-      app: 'Turni & Paga DKK Tracker',
-      version: 3,
+      app: 'Shifts',
+      version: 5,
       exportedAt: new Date().toISOString(),
       data: state
     };
@@ -2546,11 +3321,17 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
           ? payload.presets.map(normalizePreset)
           : DEFAULT_PRESETS.map((p) => ({ ...p }));
         state.shifts = payload.shifts.map(normalizeShift);
+        state.expenseCategories = Array.isArray(payload.expenseCategories) && payload.expenseCategories.length > 0
+          ? payload.expenseCategories.map(normalizeExpenseCategory)
+          : DEFAULT_EXPENSE_CATEGORIES.map((c) => ({ ...c }));
+        state.expenses = Array.isArray(payload.expenses)
+          ? payload.expenses.map(normalizeExpense)
+          : [];
 
         saveState();
         resetFormToNew();
         updateAll();
-        showToast(`Importati ${state.shifts.length} turni dal backup JSON.`);
+        showToast(`Importati ${state.shifts.length} turni e ${state.expenses.length} spese dal backup JSON.`);
       } catch (err) {
         showToast(err.message || 'Errore durante la lettura del file JSON.', 'error');
       } finally {
@@ -2574,6 +3355,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     renderSettingsPanels();
     renderSettingsPresets();
     renderSettingsEmployers();
+    renderSettingsCategories();
     els.settingsModal.hidden = false;
   }
 
@@ -2752,6 +3534,83 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
   }
 
+  function renderSettingsCategories() {
+    if (!els.settingsCategoriesList) return;
+    els.settingsCategoriesList.innerHTML = '';
+
+    for (const cat of state.expenseCategories) {
+      const row = document.createElement('div');
+      row.className = 'category-setting-row';
+
+      const colorInput = document.createElement('input');
+      colorInput.type = 'color';
+      colorInput.className = 'color-input';
+      colorInput.value = cat.color;
+      colorInput.title = 'Colore categoria';
+
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'text-input compact';
+      nameInput.value = cat.name;
+      nameInput.maxLength = 30;
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn btn-outline btn-sm';
+      saveBtn.textContent = 'Salva';
+      saveBtn.addEventListener('click', () => {
+        const newName = nameInput.value.trim();
+        if (!newName) {
+          showToast('Inserisci un nome categoria valido.', 'error');
+          return;
+        }
+        const duplicate = state.expenseCategories.some((c) => c.id !== cat.id && c.name.toLowerCase() === newName.toLowerCase());
+        if (duplicate) {
+          showToast(`La categoria "${newName}" esiste già.`, 'error');
+          return;
+        }
+        const oldName = cat.name;
+        cat.name = newName;
+        cat.color = colorInput.value;
+        if (oldName !== newName) {
+          for (const exp of state.expenses) {
+            if (exp.category.toLowerCase() === oldName.toLowerCase()) {
+              exp.category = newName;
+            }
+          }
+          if (ui.expenseCategoryFilter && ui.expenseCategoryFilter.toLowerCase() === oldName.toLowerCase()) {
+            ui.expenseCategoryFilter = newName;
+          }
+        }
+        saveState();
+        updateAll();
+        renderSettingsCategories();
+        showToast(`Categoria "${newName}" aggiornata.`);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger-soft btn-sm';
+      delBtn.textContent = 'Elimina';
+      delBtn.disabled = state.expenseCategories.length <= 1;
+      delBtn.title = state.expenseCategories.length <= 1 ? 'Deve rimanere almeno una categoria' : 'Elimina categoria';
+      delBtn.addEventListener('click', () => {
+        if (state.expenseCategories.length <= 1) return;
+        state.expenseCategories = state.expenseCategories.filter((c) => c.id !== cat.id);
+        saveState();
+        updateAll();
+        renderSettingsCategories();
+        showToast(`Categoria "${cat.name}" eliminata.`);
+      });
+
+      row.appendChild(colorInput);
+      row.appendChild(nameInput);
+      row.appendChild(saveBtn);
+      row.appendChild(delBtn);
+      els.settingsCategoriesList.appendChild(row);
+    }
+  }
+
   function openQuickEmployerModal() {
     els.quickEmpName.value = '';
     els.quickEmpRate.value = '140';
@@ -2806,8 +3665,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   // Chart Hover Interactions
   // =========================================================================
 
-  function updateDonutTooltipDynamic(canvas, slices, ev, valueFormatter, onChange) {
-    if (!slices || slices.length === 0) return;
+  function updateDonutTooltipDynamic(canvas, slices, ev, valueFormatter, onChange, tooltipEl = els.donutTooltip) {
+    if (!slices || slices.length === 0 || !tooltipEl) return;
     const rect = canvas.getBoundingClientRect();
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;
@@ -2826,22 +3685,22 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
     onChange(matched ? matched.index : -1);
     if (!matched) {
-      els.donutTooltip.hidden = true;
+      tooltipEl.hidden = true;
       return;
     }
 
-    els.donutTooltip.innerHTML = `
+    tooltipEl.innerHTML = `
       <div style="font-weight:700;">${escapeHtml(matched.label)}</div>
       <div>${valueFormatter(matched.value)} (${formatNumberIT(matched.pct, 1)}%)</div>
       ${matched.extra ? `<div style="opacity:0.85;">${escapeHtml(matched.extra)}</div>` : ''}
     `;
-    els.donutTooltip.hidden = false;
+    tooltipEl.hidden = false;
     const cardRect = canvas.closest('.chart-card').getBoundingClientRect();
-    const tipW = els.donutTooltip.offsetWidth || 160;
+    const tipW = tooltipEl.offsetWidth || 160;
     const leftPos = Math.min(cardRect.width - tipW - 8, Math.max(8, ev.clientX - cardRect.left + 12));
     const topPos = Math.max(8, ev.clientY - cardRect.top - 48);
-    els.donutTooltip.style.left = `${leftPos}px`;
-    els.donutTooltip.style.top = `${topPos}px`;
+    tooltipEl.style.left = `${leftPos}px`;
+    tooltipEl.style.top = `${topPos}px`;
   }
 
   function bindChartInteractions() {
@@ -2981,6 +3840,80 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       }
       els.donutTooltip.hidden = true;
     });
+
+    if (els.expenseCategoryDonut) {
+      els.expenseCategoryDonut.addEventListener('mousemove', (ev) => {
+        const showEur = isDkkCurrency();
+        updateDonutTooltipDynamic(
+          els.expenseCategoryDonut,
+          expenseDonutSlices,
+          ev,
+          (v) => `${formatCurrency(v, state.settings.currency)}${showEur ? ` (${formatEur(v)})` : ''}`,
+          (idx) => {
+            if (hoveredExpenseDonutSlice !== idx) {
+              hoveredExpenseDonutSlice = idx;
+              renderExpenseCategoryDonut(getMonthExpenses(getMonthKey(ui.expenseMonthDate || new Date())));
+            }
+          },
+          els.expenseDonutTooltip
+        );
+      });
+
+      els.expenseCategoryDonut.addEventListener('mouseleave', () => {
+        if (hoveredExpenseDonutSlice !== -1) {
+          hoveredExpenseDonutSlice = -1;
+          renderExpenseCategoryDonut(getMonthExpenses(getMonthKey(ui.expenseMonthDate || new Date())));
+        }
+        if (els.expenseDonutTooltip) els.expenseDonutTooltip.hidden = true;
+      });
+    }
+
+    if (els.expenseTimeChart) {
+      els.expenseTimeChart.addEventListener('mousemove', (ev) => {
+        if (expenseTimeHitItems.length === 0) return;
+        const rect = els.expenseTimeChart.getBoundingClientRect();
+        const x = ev.clientX - rect.left;
+        const y = ev.clientY - rect.top;
+
+        const hit = expenseTimeHitItems.find((item) => x >= item.xStart && x <= item.xEnd);
+        if (!hit) {
+          if (hoveredExpenseTimeIndex !== -1) {
+            hoveredExpenseTimeIndex = -1;
+            els.expenseTimeTooltip.hidden = true;
+            renderExpenseTimeChart(getMonthExpenses(getMonthKey(ui.expenseMonthDate || new Date())));
+          }
+          return;
+        }
+
+        if (hoveredExpenseTimeIndex !== hit.index) {
+          hoveredExpenseTimeIndex = hit.index;
+          renderExpenseTimeChart(getMonthExpenses(getMonthKey(ui.expenseMonthDate || new Date())));
+        }
+
+        const cur = state.settings.currency;
+        const showEur = isDkkCurrency();
+        const b = hit.bucket;
+        els.expenseTimeTooltip.innerHTML = `
+          <div style="font-weight:700;margin-bottom:2px;">${escapeHtml(b.label)} (${b.count} ${b.count === 1 ? 'expense' : 'expenses'})</div>
+          <div>Total: <strong>${formatCurrency(b.total, cur)}</strong>${showEur ? ` (${formatEur(b.total)})` : ''}</div>
+        `;
+        els.expenseTimeTooltip.hidden = false;
+
+        const tipW = els.expenseTimeTooltip.offsetWidth || 170;
+        const leftPos = Math.min(rect.width - tipW - 8, Math.max(8, x + 12));
+        const topPos = Math.max(8, y - 48);
+        els.expenseTimeTooltip.style.left = `${leftPos}px`;
+        els.expenseTimeTooltip.style.top = `${topPos}px`;
+      });
+
+      els.expenseTimeChart.addEventListener('mouseleave', () => {
+        if (hoveredExpenseTimeIndex !== -1) {
+          hoveredExpenseTimeIndex = -1;
+          renderExpenseTimeChart(getMonthExpenses(getMonthKey(ui.expenseMonthDate || new Date())));
+        }
+        if (els.expenseTimeTooltip) els.expenseTimeTooltip.hidden = true;
+      });
+    }
   }
 
   // =========================================================================
@@ -2996,6 +3929,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       renderTrendChart(periodShifts);
       renderEmployerShiftsChart(periodShifts);
       renderDonutCharts(periodShifts);
+    } else if (ui.activeView === 'expenses') {
+      renderExpensesPage();
     }
   }
 
@@ -3003,6 +3938,15 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     // Sidebar navigation & mobile drawer
     els.navHomeBtn.addEventListener('click', () => setActiveView('home'));
     els.navDashboardBtn.addEventListener('click', () => setActiveView('dashboard'));
+    if (els.navExpensesBtn) {
+      els.navExpensesBtn.addEventListener('click', () => setActiveView('expenses'));
+    }
+    [els.tabShiftsBtn, els.mobileTabShiftsBtn].forEach((btn) => {
+      if (btn) btn.addEventListener('click', () => setActiveView(ui.lastShiftsView || 'home'));
+    });
+    [els.tabExpensesBtn, els.mobileTabExpensesBtn].forEach((btn) => {
+      if (btn) btn.addEventListener('click', () => setActiveView('expenses'));
+    });
     els.exportMenuBtn.addEventListener('click', () => toggleExportSubmenu());
     els.mobileMenuBtn.addEventListener('click', openMobileSidebar);
     els.closeSidebarBtn.addEventListener('click', closeMobileSidebar);
@@ -3022,6 +3966,9 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
     // Sidebar export / import / settings
     els.exportCsvBtn.addEventListener('click', exportCSV);
+    if (els.exportExpensesCsvBtn) {
+      els.exportExpensesCsvBtn.addEventListener('click', exportExpensesCSV);
+    }
     els.exportJsonBtn.addEventListener('click', exportJSON);
     els.importJsonBtn.addEventListener('click', () => {
       closeMobileSidebar();
@@ -3248,6 +4195,120 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       showToast(`Luogo di lavoro "${name}" aggiunto.`);
     });
 
+    if (els.addCategorySettingsForm) {
+      els.addCategorySettingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = els.newCategoryName.value.trim();
+        const color = els.newCategoryColor.value || '#EC4899';
+        if (!name) {
+          showToast('Inserisci un nome categoria valido.', 'error');
+          return;
+        }
+        if (state.expenseCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+          showToast(`La categoria "${name}" esiste già.`, 'error');
+          return;
+        }
+        state.expenseCategories.push({ id: generateId('cat'), name, color });
+        saveState();
+        els.newCategoryName.value = '';
+        renderSettingsCategories();
+        updateAll();
+        showToast(`Categoria "${name}" aggiunta.`);
+      });
+    }
+
+    // Expenses page interactions
+    if (els.prevExpenseMonthBtn) {
+      els.prevExpenseMonthBtn.addEventListener('click', () => {
+        const d = ui.expenseMonthDate || new Date();
+        ui.expenseMonthDate = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+        renderExpensesPage();
+      });
+    }
+    if (els.nextExpenseMonthBtn) {
+      els.nextExpenseMonthBtn.addEventListener('click', () => {
+        const d = ui.expenseMonthDate || new Date();
+        ui.expenseMonthDate = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+        renderExpensesPage();
+      });
+    }
+    if (els.todayExpenseMonthBtn) {
+      els.todayExpenseMonthBtn.addEventListener('click', () => {
+        ui.expenseMonthDate = new Date();
+        renderExpensesPage();
+      });
+    }
+    if (els.addExpenseBtn) {
+      els.addExpenseBtn.addEventListener('click', () => openExpenseModal(null));
+    }
+    if (els.expenseCategoryFilter) {
+      els.expenseCategoryFilter.addEventListener('change', () => {
+        ui.expenseCategoryFilter = els.expenseCategoryFilter.value;
+        saveState({ skipFileWrite: true });
+        renderExpensesPage();
+      });
+    }
+    els.expenseGranularityButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.expenseGranularity = btn.dataset.expenseGranularity;
+        saveState({ skipFileWrite: true });
+        renderExpensesCharts();
+      });
+    });
+    if (els.expensesTableBody) {
+      els.expensesTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-expense-action]');
+        if (!btn) return;
+        const action = btn.dataset.expenseAction;
+        const id = btn.dataset.id;
+        if (action === 'edit') {
+          const exp = state.expenses.find((x) => x.id === id);
+          if (exp) openExpenseModal(exp);
+        } else if (action === 'delete') {
+          deleteExpenseById(id);
+        }
+      });
+    }
+
+    // Expense modal & quick category inline creator
+    if (els.closeExpenseModalBtn) els.closeExpenseModalBtn.addEventListener('click', closeExpenseModal);
+    if (els.cancelExpenseBtn) els.cancelExpenseBtn.addEventListener('click', closeExpenseModal);
+    if (els.expenseModal) {
+      els.expenseModal.addEventListener('click', (e) => {
+        if (e.target === els.expenseModal) closeExpenseModal();
+      });
+    }
+    if (els.expenseForm) {
+      els.expenseForm.addEventListener('submit', handleExpenseFormSubmit);
+    }
+    if (els.quickAddCategoryBtn) {
+      els.quickAddCategoryBtn.addEventListener('click', () => {
+        const nextHidden = !els.quickCategoryInlineBox.hidden;
+        els.quickCategoryInlineBox.hidden = nextHidden;
+        if (!nextHidden) {
+          els.quickCatName.value = '';
+          setTimeout(() => els.quickCatName.focus(), 20);
+        }
+      });
+    }
+    if (els.cancelQuickCatBtn) {
+      els.cancelQuickCatBtn.addEventListener('click', () => {
+        els.quickCategoryInlineBox.hidden = true;
+        els.quickCatName.value = '';
+      });
+    }
+    if (els.saveQuickCatBtn) {
+      els.saveQuickCatBtn.addEventListener('click', handleQuickCreateCategory);
+    }
+    if (els.quickCatName) {
+      els.quickCatName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleQuickCreateCategory();
+        }
+      });
+    }
+
     els.settingsRestoreSamplesBtn.addEventListener('click', () => {
       const existingIds = new Set(state.shifts.map((s) => s.id));
       const samples = buildSampleShiftsForCurrentMonth().filter((s) => !existingIds.has(s.id));
@@ -3284,21 +4345,30 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       if (e.key === 'Escape') {
         if (!els.settingsModal.hidden) closeSettingsModal();
         if (!els.quickEmployerModal.hidden) closeQuickEmployerModal();
+        if (els.expenseModal && !els.expenseModal.hidden) closeExpenseModal();
         if (els.sidebar.classList.contains('open')) closeMobileSidebar();
       }
     });
 
-    // ResizeObserver for crisp charts when Dashboard is visible
+    // ResizeObserver for crisp charts when Dashboard or Expenses is visible
     if (typeof ResizeObserver === 'function') {
+      let resizeRaf = 0;
       const ro = new ResizeObserver(() => {
-        if (ui.activeView === 'dashboard') {
-          const periodShifts = getPeriodFilteredShifts();
-          renderTrendChart(periodShifts);
-          renderEmployerShiftsChart(periodShifts);
-          renderDonutCharts(periodShifts);
-        }
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          if (ui.activeView === 'dashboard') {
+            const periodShifts = getPeriodFilteredShifts();
+            renderTrendChart(periodShifts);
+            renderEmployerShiftsChart(periodShifts);
+            renderDonutCharts(periodShifts);
+          } else if (ui.activeView === 'expenses') {
+            renderExpensesCharts();
+          }
+        });
       });
       ro.observe(els.chartsGrid);
+      if (els.expensesChartsGrid) ro.observe(els.expensesChartsGrid);
     } else {
       window.addEventListener('resize', () => {
         if (ui.activeView === 'dashboard') {
@@ -3306,6 +4376,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
           renderTrendChart(periodShifts);
           renderEmployerShiftsChart(periodShifts);
           renderDonutCharts(periodShifts);
+        } else if (ui.activeView === 'expenses') {
+          renderExpensesCharts();
         }
       });
     }
