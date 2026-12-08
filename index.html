@@ -94,7 +94,7 @@
       </button>
       <div class="mobile-brand">
         <span class="brand-title">Shifts</span>
-        <span class="mobile-view-pill" id="mobileViewLabel">Home</span>
+        <span class="mobile-view-pill" id="mobileViewLabel">Shifts</span>
       </div>
       <button type="button" class="btn-icon" id="mobileThemeBtn" aria-label="Cambia tema chiaro/scuro">
         <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -139,10 +139,10 @@
       <nav class="sidebar-nav" aria-label="Voci menù">
         <button type="button" class="nav-item active" data-view="home" id="navHomeBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
           </svg>
-          <span>Home</span>
+          <span data-i18n="nav.home">Shifts</span>
         </button>
 
         <button type="button" class="nav-item" data-view="dashboard" id="navDashboardBtn">
@@ -151,7 +151,17 @@
             <line x1="12" y1="20" x2="12" y2="4"></line>
             <line x1="6" y1="20" x2="6" y2="14"></line>
           </svg>
-          <span>Dashboard</span>
+          <span data-i18n="nav.dashboard">Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="summary" id="navSummaryBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+          <span data-i18n="nav.summary">Resoconto</span>
         </button>
 
         <button type="button" class="nav-item" data-view="expenses" id="navExpensesBtn">
@@ -263,7 +273,7 @@
       <!-- Page Header + Global Filter Bar -->
       <div class="page-top">
         <div class="page-heading-row">
-          <h2 class="page-title" id="pageTitle">Home</h2>
+          <h2 class="page-title" id="pageTitle">Shifts</h2>
           <div class="header-user-controls">
             <div class="sync-pill is-synced" id="syncStatusPill" title="Stato sincronizzazione cloud">
               <span class="sync-dot" id="syncStatusDot"></span>
@@ -302,7 +312,7 @@
             </div>
           </div>
 
-          <div class="employer-filter-wrap">
+          <div class="employer-filter-wrap" id="employerFilterWrap">
             <label for="employerFilter" class="filter-label" data-i18n="filter.workplace">Luogo di lavoro</label>
             <select id="employerFilter" class="select-input compact">
               <option value="all" data-i18n="filter.allEmployers">Tutti i datori</option>
@@ -676,6 +686,36 @@
         </div>
       </section>
 
+      <!-- VIEW 3: SUMMARY (Resoconto / Summary) -->
+      <section class="view-section" id="summaryView" hidden aria-label="Resoconto retributivo">
+        <div class="summary-stack">
+          <article class="card summary-card">
+            <div class="summary-card-header">
+              <div class="summary-title-group">
+                <h3 class="card-title" id="summaryTableHeading" data-i18n="nav.summary">Resoconto</h3>
+                <span class="goal-month-pill" id="summaryPeriodBadge">Dicembre 2026</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="editSummaryValuesBtn" data-i18n="summary.editBtn">Modifica voci e valori</button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="summary-sheet-table" id="summaryMainTable">
+                <thead id="summaryMainHead"></thead>
+                <tbody id="summaryMainBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card summary-card summary-compare-card" id="summaryCompareCard">
+            <div class="table-scroll">
+              <table class="summary-sheet-table" id="summaryCompareTable">
+                <tbody id="summaryCompareBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <!-- VIEW 3: EXPENSES -->
       <section class="view-section" id="expensesView" hidden aria-label="Expenses tracker">
         <div class="expenses-stack">
@@ -902,6 +942,29 @@
             <input type="text" id="newCategoryName" class="text-input" placeholder="Nuova categoria (es. Scarpe)" data-i18n-placeholder="settings.newCategoryPlaceholder" required maxlength="30" />
             <input type="text" id="newCategoryTranslation" class="text-input" placeholder="Traduzione EN (auto)" data-i18n-placeholder="common.translationAuto" maxlength="30" />
             <input type="color" id="newCategoryColor" class="color-input" value="#EC4899" title="Colore categoria" />
+            <button type="submit" class="btn btn-outline btn-sm" data-i18n="common.add">Aggiungi</button>
+          </form>
+        </section>
+
+        <!-- Summary Table Configuration & Manual Values -->
+        <section class="settings-section" id="settingsSummarySection">
+          <h3 class="settings-heading" data-i18n="settings.summaryHeading">Tabella Resoconto</h3>
+          <p class="field-hint" id="settingsSummaryPeriodHint"></p>
+          <div class="summary-values-editor" id="settingsSummaryValuesEditor"></div>
+          <div class="settings-save-row">
+            <button type="button" class="btn btn-primary btn-sm" id="saveSummaryValuesBtn" data-i18n="settings.saveSummaryValues">Salva valori resoconto</button>
+          </div>
+
+          <h4 class="settings-subheading" data-i18n="settings.summaryRowsHeading">Voci della tabella</h4>
+          <div class="employers-list" id="settingsSummaryRowsList"></div>
+
+          <form id="addSummaryRowSettingsForm" class="add-summary-row">
+            <input type="text" id="newSummaryRowIt" class="text-input compact" placeholder="Voce IT (es. Bonus)" data-i18n-placeholder="settings.summaryRowItPlaceholder" required maxlength="36" />
+            <input type="text" id="newSummaryRowEn" class="text-input compact" placeholder="Voce EN (auto)" data-i18n-placeholder="common.translationAuto" maxlength="36" />
+            <select id="newSummaryRowSection" class="select-input compact">
+              <option value="main" data-i18n="settings.summarySectionMain">Tabella principale</option>
+              <option value="compare" data-i18n="settings.summarySectionCompare">Confronto netto</option>
+            </select>
             <button type="submit" class="btn btn-outline btn-sm" data-i18n="common.add">Aggiungi</button>
           </form>
         </section>
