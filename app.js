@@ -277,15 +277,16 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       'settings.ratePlaceholder': 'Tariffa/h',
       'settings.categoriesHeading': 'Categorie spese',
       'settings.newCategoryPlaceholder': 'Nuova categoria (es. Scarpe)',
-      'settings.summaryHeading': 'Tabella Resoconto',
-      'settings.saveSummaryValues': 'Salva valori resoconto',
-      'settings.summaryRowsHeading': 'Voci della tabella',
+      'settings.summaryRowsHeading': 'Voci tabella Resoconto',
       'settings.summaryRowItPlaceholder': 'Voce IT (es. Bonus)',
       'settings.summarySectionMain': 'Tabella principale',
       'settings.summarySectionCompare': 'Confronto netto',
-      'summary.editBtn': 'Modifica voci e valori',
+      'summary.editBtn': 'Modifica nomi voci',
       'summary.totalCol': 'TOTALE',
-      'summary.periodHint': 'Valori manuali per: {period}',
+      'summary.grossSu': 'gross SU',
+      'summary.suTax': 'SU tax',
+      'summary.netSu': 'net SU',
+      'summary.totalNetTitle': 'Netto totale',
       'settings.dataHeading': 'Dati e backup locale',
       'settings.restoreSamples': 'Ripristina 3 turni di esempio',
       'settings.clearAll': 'Svuota tutti i turni',
@@ -462,15 +463,16 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       'settings.ratePlaceholder': 'Rate/h',
       'settings.categoriesHeading': 'Expense categories',
       'settings.newCategoryPlaceholder': 'New category (e.g. Shoes)',
-      'settings.summaryHeading': 'Summary Table',
-      'settings.saveSummaryValues': 'Save summary values',
-      'settings.summaryRowsHeading': 'Table rows',
+      'settings.summaryRowsHeading': 'Summary table row names',
       'settings.summaryRowItPlaceholder': 'IT label (e.g. Bonus)',
       'settings.summarySectionMain': 'Main table',
       'settings.summarySectionCompare': 'Net comparison',
-      'summary.editBtn': 'Edit rows & values',
+      'summary.editBtn': 'Edit row names',
       'summary.totalCol': 'TOTAL',
-      'summary.periodHint': 'Manual values for: {period}',
+      'summary.grossSu': 'gross SU',
+      'summary.suTax': 'SU tax',
+      'summary.netSu': 'net SU',
+      'summary.totalNetTitle': 'Total net',
       'settings.dataHeading': 'Data & local backup',
       'settings.restoreSamples': 'Restore 3 sample shifts',
       'settings.clearAll': 'Clear all shifts',
@@ -747,7 +749,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     shifts: [],
     expenseCategories: [],
     expenses: [],
-    summaryConfig: { rows: [], values: {} },
+    summaryConfig: { rows: [], values: {}, su: {} },
     uiState: null,
     draft: null,
     updatedAt: 0
@@ -791,6 +793,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   let hoveredExpenseDonutSlice = -1;
   let expenseTimeHitItems = [];
   let hoveredExpenseTimeIndex = -1;
+  let summaryDonutSlices = [];
+  let hoveredSummaryDonutSlice = -1;
 
   function normalizeVisiblePanels(rawPanels) {
     const out = { ...DEFAULT_VISIBLE_PANELS };
@@ -1091,8 +1095,11 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const values = src.values && typeof src.values === 'object' && !Array.isArray(src.values)
       ? JSON.parse(JSON.stringify(src.values))
       : {};
+    const su = src.su && typeof src.su === 'object' && !Array.isArray(src.su)
+      ? JSON.parse(JSON.stringify(src.su))
+      : {};
 
-    return { rows, values };
+    return { rows, values, su };
   }
 
   function setSyncStatus(mode, customText) {
@@ -1660,11 +1667,18 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     summaryMainBody: document.getElementById('summaryMainBody'),
     summaryCompareCard: document.getElementById('summaryCompareCard'),
     summaryCompareBody: document.getElementById('summaryCompareBody'),
+    summaryBottomGrid: document.getElementById('summaryBottomGrid'),
+    suGrossInput: document.getElementById('suGrossInput'),
+    suTaxInput: document.getElementById('suTaxInput'),
+    suNetValue: document.getElementById('suNetValue'),
+    summaryGrandNetValue: document.getElementById('summaryGrandNetValue'),
+    summaryGrandNetEur: document.getElementById('summaryGrandNetEur'),
+    summaryNetDonut: document.getElementById('summaryNetDonut'),
+    summaryNetCenter: document.getElementById('summaryNetCenter'),
+    summaryNetLegend: document.getElementById('summaryNetLegend'),
+    summaryDonutTooltip: document.getElementById('summaryDonutTooltip'),
 
     settingsSummarySection: document.getElementById('settingsSummarySection'),
-    settingsSummaryPeriodHint: document.getElementById('settingsSummaryPeriodHint'),
-    settingsSummaryValuesEditor: document.getElementById('settingsSummaryValuesEditor'),
-    saveSummaryValuesBtn: document.getElementById('saveSummaryValuesBtn'),
     settingsSummaryRowsList: document.getElementById('settingsSummaryRowsList'),
     addSummaryRowSettingsForm: document.getElementById('addSummaryRowSettingsForm'),
     newSummaryRowIt: document.getElementById('newSummaryRowIt'),
@@ -1920,6 +1934,9 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       });
     } else if (isSummary) {
       renderSummaryView();
+      requestAnimationFrame(() => {
+        renderSummaryDonut(computeSummaryMatrix());
+      });
     } else if (isExp) {
       requestAnimationFrame(() => {
         renderExpensesCharts();
@@ -3036,13 +3053,25 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     return Number.isFinite(n) ? n : null;
   }
 
-  function computeSummaryMatrix() {
-    const range = getPeriodRange();
+  function getSuRaw(periodKey, field) {
+    const su = state.summaryConfig && state.summaryConfig.su;
+    if (!su || !su[periodKey]) return '';
+    const v = su[periodKey][field];
+    return v === undefined || v === null ? '' : String(v);
+  }
+
+  function getSuNum(periodKey, field) {
+    const raw = getSuRaw(periodKey, field).trim().replace(',', '.');
+    if (raw === '') return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function computeSummaryMatrixForPeriod(periodKey, range) {
     const periodShiftsAll = state.shifts.filter((s) => {
       if (range && (s.date < range.start || s.date > range.end)) return false;
       return true;
     });
-    const periodKey = getActivePeriodKey();
     const employers = state.employers.length > 0 ? state.employers : DEFAULT_EMPLOYERS;
     const taxRate = Number(state.settings.taxRate) || 0;
 
@@ -3085,6 +3114,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       const netHourEur = netHour !== null ? netHour / EUR_RATE : null;
       const expectedNet = net;
       const realNet = getManualSummaryNum(periodKey, 'real_net', emp.id);
+      const effectiveNet = realNet !== null ? realNet : expectedNet;
       const difference = realNet !== null ? realNet - expectedNet : null;
       const diffPct = (difference !== null && expectedNet > 0) ? (difference / expectedNet) * 100 : null;
 
@@ -3108,6 +3138,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         netHourEur,
         expectedNet,
         realNet,
+        effectiveNet,
         difference,
         diffPct
       });
@@ -3127,11 +3158,17 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const totalNet = sumField('net');
     const totalExpectedNet = sumField('expectedNet');
     const totalRealNet = sumNullable('realNet');
+    const workplacesEffectiveNet = sumField('effectiveNet');
     const totalDiff = totalRealNet !== null ? totalRealNet - totalExpectedNet : null;
     const totalDiffPct = (totalDiff !== null && totalExpectedNet > 0) ? (totalDiff / totalExpectedNet) * 100 : null;
 
     const amRates = list.map((x) => x.amRate).filter((v) => v !== null);
     const unifiedAmRate = amRates.length > 0 && amRates.every((v) => v === amRates[0]) ? amRates[0] : null;
+
+    const suGross = getSuNum(periodKey, 'gross');
+    const suTax = getSuNum(periodKey, 'tax');
+    const netSu = (suGross !== null || suTax !== null) ? ((suGross || 0) - (suTax || 0)) : 0;
+    const grandTotalNet = workplacesEffectiveNet + netSu;
 
     const total = {
       days: allWorkedDays.size,
@@ -3152,11 +3189,26 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       netHourEur: totalHours > 0 ? (totalNet / totalHours) / EUR_RATE : null,
       expectedNet: totalExpectedNet,
       realNet: totalRealNet,
+      effectiveNet: workplacesEffectiveNet,
       difference: totalDiff,
       diffPct: totalDiffPct
     };
 
-    return { employers, perEmp, total, periodKey };
+    return {
+      employers,
+      perEmp,
+      total,
+      periodKey,
+      shiftCount: periodShiftsAll.length,
+      suGross,
+      suTax,
+      netSu,
+      grandTotalNet
+    };
+  }
+
+  function computeSummaryMatrix() {
+    return computeSummaryMatrixForPeriod(getActivePeriodKey(), getPeriodRange());
   }
 
   function formatSummaryCell(row, empId, data, periodKey) {
@@ -3240,6 +3292,60 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
   }
 
+  function getEmpColStyle(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const isDark = state.settings.theme === 'dark';
+    const bg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.14 : 0.08})`;
+    const headBg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.24 : 0.15})`;
+    return `--emp-col-bg:${bg};--emp-col-head-bg:${headBg};`;
+  }
+
+  function renderSummaryDonut(matrixOverride) {
+    if (ui.activeView !== 'summary' || !els.summaryNetDonut) return;
+    const matrix = matrixOverride || computeSummaryMatrix();
+    const cur = state.settings.currency;
+    const showEur = isDkkCurrency();
+
+    const slicesRaw = [];
+    for (const emp of matrix.employers) {
+      const empData = matrix.perEmp.get(emp.id);
+      const val = empData ? Math.max(0, empData.effectiveNet) : 0;
+      if (val > 0) {
+        slicesRaw.push({
+          label: emp.name,
+          value: val,
+          color: emp.color,
+          extra: showEur ? formatEur(val) : ''
+        });
+      }
+    }
+    if (matrix.netSu > 0) {
+      slicesRaw.push({
+        label: 'SU',
+        value: matrix.netSu,
+        color: '#EAB308',
+        extra: showEur ? formatEur(matrix.netSu) : ''
+      });
+    }
+
+    slicesRaw.sort((a, b) => b.value - a.value);
+    const indexedSlices = slicesRaw.map((s, idx) => ({
+      ...s,
+      hovered: idx === hoveredSummaryDonutSlice
+    }));
+
+    summaryDonutSlices = renderDonut(
+      els.summaryNetDonut,
+      els.summaryNetCenter,
+      els.summaryNetLegend,
+      indexedSlices,
+      `${formatNumberIT(matrix.grandTotalNet, 0)} ${cur}`,
+      showEur ? formatEur(matrix.grandTotalNet, 0) : t('summary.totalNetTitle'),
+      (v) => `${formatNumberIT(v, 2)} ${cur}`,
+      showEur ? (v) => formatEur(v, 2) : null
+    );
+  }
+
   function renderSummaryView() {
     if (!els.summaryView || !els.summaryMainHead || !els.summaryMainBody) return;
 
@@ -3248,14 +3354,17 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       els.summaryPeriodBadge.textContent = periodLabel;
     }
 
-    const { employers, perEmp, total, periodKey } = computeSummaryMatrix();
+    const matrix = computeSummaryMatrix();
+    const { employers, perEmp, total, periodKey } = matrix;
+    const cur = state.settings.currency;
+    const showEur = isDkkCurrency();
     const rows = (state.summaryConfig && Array.isArray(state.summaryConfig.rows) && state.summaryConfig.rows.length > 0)
       ? state.summaryConfig.rows
       : DEFAULT_SUMMARY_ROWS;
 
-    // Header row
+    // Header row with colored workplace columns + green total column
     const empHeadersHtml = employers.map((emp) => `
-      <th>
+      <th class="summary-emp-col" style="${getEmpColStyle(emp.color)}">
         <span class="summary-emp-head">
           <span class="emp-dot" style="background:${emp.color}"></span>
           <span>${escapeHtml(emp.name)}</span>
@@ -3279,9 +3388,28 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         if (row.isNet) trClasses.push('is-net-row');
         if (row.italic) trClasses.push('is-italic-row');
 
+        const isEditable = row.kind === 'manual' || row.kind === 'custom';
         const empCells = employers.map((emp) => {
+          const styleAttr = `style="${getEmpColStyle(emp.color)}"`;
+          if (isEditable) {
+            const rawVal = getManualSummaryRaw(periodKey, row.id, emp.id);
+            return `
+              <td class="summary-val-col summary-emp-col" ${styleAttr}>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  class="summary-inline-input"
+                  data-summary-row="${escapeHtml(row.id)}"
+                  data-summary-emp="${escapeHtml(emp.id)}"
+                  value="${escapeHtml(rawVal)}"
+                  placeholder="—"
+                  aria-label="${escapeHtml(getSummaryRowLabel(row))} - ${escapeHtml(emp.name)}"
+                />
+              </td>
+            `;
+          }
           const cell = formatSummaryCell(row, emp.id, perEmp.get(emp.id), periodKey);
-          return `<td class="summary-val-col ${cell.cls}">${escapeHtml(cell.text)}</td>`;
+          return `<td class="summary-val-col summary-emp-col ${cell.cls}" ${styleAttr}>${escapeHtml(cell.text)}</td>`;
         }).join('');
 
         const totCell = formatSummaryCell(row, '__total__', total, periodKey);
@@ -3301,6 +3429,20 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const compareHtml = buildRowsHtml(compareRows);
     if (els.summaryCompareBody) els.summaryCompareBody.innerHTML = compareHtml;
     if (els.summaryCompareCard) els.summaryCompareCard.hidden = !compareHtml.trim();
+
+    // Update SU mini table & Grand Total Net card
+    if (els.suGrossInput) els.suGrossInput.value = getSuRaw(periodKey, 'gross');
+    if (els.suTaxInput) els.suTaxInput.value = getSuRaw(periodKey, 'tax');
+    if (els.suNetValue) els.suNetValue.textContent = formatCurrency(matrix.netSu, cur);
+    if (els.summaryGrandNetValue) els.summaryGrandNetValue.textContent = formatCurrency(matrix.grandTotalNet, cur);
+    if (els.summaryGrandNetEur) {
+      els.summaryGrandNetEur.textContent = formatEur(matrix.grandTotalNet);
+      els.summaryGrandNetEur.hidden = !showEur;
+    }
+
+    if (ui.activeView === 'summary') {
+      renderSummaryDonut(matrix);
+    }
   }
 
   // =========================================================================
@@ -3392,15 +3534,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   }
 
   function getMonthlyNetIncomeForMonthKey(monthKey) {
-    let netIncome = 0;
-    let shiftCount = 0;
-    for (const s of state.shifts) {
-      if (String(s.date || '').startsWith(monthKey)) {
-        netIncome += computeShiftMetrics(s).netPay;
-        shiftCount += 1;
-      }
-    }
-    return { netIncome, shiftCount };
+    const [y, m] = String(monthKey).split('-').map(Number);
+    const startDate = new Date(y, (m || 1) - 1, 1);
+    const endDate = new Date(y, (m || 1), 0);
+    const range = { start: toISODate(startDate), end: toISODate(endDate), startDate, endDate };
+    const matrix = computeSummaryMatrixForPeriod(`month:${monthKey}`, range);
+    return { netIncome: matrix.grandTotalNet, shiftCount: matrix.shiftCount };
   }
 
   function getMonthExpenses(monthKey) {
@@ -4387,7 +4526,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     renderSettingsPresets();
     renderSettingsEmployers();
     renderSettingsCategories();
-    renderSettingsSummaryValues();
     renderSettingsSummaryRows();
     els.settingsModal.hidden = false;
   }
@@ -4648,97 +4786,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
   }
 
-  function renderSettingsSummaryValues() {
-    if (!els.settingsSummaryValuesEditor) return;
-    const periodKey = getActivePeriodKey();
-    const periodLabel = els.currentPeriodLabel ? els.currentPeriodLabel.textContent : '';
-    if (els.settingsSummaryPeriodHint) {
-      els.settingsSummaryPeriodHint.textContent = t('summary.periodHint', { period: periodLabel });
-    }
-
-    const employers = state.employers.length > 0 ? state.employers : DEFAULT_EMPLOYERS;
-    const rows = (state.summaryConfig && Array.isArray(state.summaryConfig.rows))
-      ? state.summaryConfig.rows
-      : DEFAULT_SUMMARY_ROWS;
-    const editableRows = rows.filter((r) => (r.kind === 'manual' || r.kind === 'custom') && r.visible !== false);
-
-    if (editableRows.length === 0) {
-      els.settingsSummaryValuesEditor.innerHTML = '';
-      return;
-    }
-
-    const headCols = employers.map((e) => `<th>${escapeHtml(e.name)}</th>`).join('');
-    const bodyRows = editableRows.map((row) => {
-      const unitHint = row.unit === 'percent' ? '%' : state.settings.currency;
-      const inputs = employers.map((emp) => {
-        const val = getManualSummaryRaw(periodKey, row.id, emp.id);
-        return `
-          <td>
-            <input
-              type="text"
-              inputmode="decimal"
-              class="text-input compact"
-              data-summary-row="${escapeHtml(row.id)}"
-              data-summary-emp="${escapeHtml(emp.id)}"
-              value="${escapeHtml(val)}"
-              placeholder="—"
-            />
-          </td>
-        `;
-      }).join('');
-      return `
-        <tr>
-          <td>${escapeHtml(getSummaryRowLabel(row))} <span style="opacity:0.6;font-weight:500;">(${escapeHtml(unitHint)})</span></td>
-          ${inputs}
-        </tr>
-      `;
-    }).join('');
-
-    els.settingsSummaryValuesEditor.innerHTML = `
-      <div class="table-scroll">
-        <table class="summary-val-table">
-          <thead>
-            <tr>
-              <th>${escapeHtml(getLang() === 'en' ? 'Field' : 'Voce')}</th>
-              ${headCols}
-            </tr>
-          </thead>
-          <tbody>${bodyRows}</tbody>
-        </table>
-      </div>
-    `;
-  }
-
-  function saveSummaryValuesFromSettings() {
-    if (!els.settingsSummaryValuesEditor) return;
-    const periodKey = getActivePeriodKey();
-    if (!state.summaryConfig || typeof state.summaryConfig !== 'object') {
-      state.summaryConfig = normalizeSummaryConfig(null);
-    }
-    if (!state.summaryConfig.values[periodKey]) {
-      state.summaryConfig.values[periodKey] = {};
-    }
-
-    const inputs = els.settingsSummaryValuesEditor.querySelectorAll('input[data-summary-row]');
-    inputs.forEach((inp) => {
-      const rowId = inp.dataset.summaryRow;
-      const empId = inp.dataset.summaryEmp;
-      const val = inp.value.trim();
-      if (!state.summaryConfig.values[periodKey][rowId]) {
-        state.summaryConfig.values[periodKey][rowId] = {};
-      }
-      if (val === '') {
-        delete state.summaryConfig.values[periodKey][rowId][empId];
-      } else {
-        state.summaryConfig.values[periodKey][rowId][empId] = val;
-      }
-    });
-
-    saveState();
-    renderSummaryView();
-    showToast(getLang() === 'en' ? 'Summary values saved.' : 'Valori resoconto salvati.');
-  }
-
   function renderSettingsSummaryRows() {
     if (!els.settingsSummaryRowsList) return;
     els.settingsSummaryRowsList.innerHTML = '';
@@ -4760,7 +4807,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         row.visible = visCheck.checked;
         saveState();
         renderSummaryView();
-        renderSettingsSummaryValues();
       });
 
       const itInput = document.createElement('input');
@@ -4789,7 +4835,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         row.labelEn = nextEn || nextIt;
         saveState();
         renderSummaryView();
-        renderSettingsSummaryValues();
         showToast(lang === 'en' ? 'Row updated.' : 'Voce aggiornata.');
       });
 
@@ -4807,7 +4852,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         state.summaryConfig.rows = state.summaryConfig.rows.filter((r) => r.id !== row.id);
         saveState();
         renderSummaryView();
-        renderSettingsSummaryValues();
         renderSettingsSummaryRows();
         showToast(lang === 'en' ? 'Row deleted.' : 'Voce eliminata.');
       });
@@ -5124,6 +5168,33 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         if (els.expenseTimeTooltip) els.expenseTimeTooltip.hidden = true;
       });
     }
+
+    if (els.summaryNetDonut) {
+      els.summaryNetDonut.addEventListener('mousemove', (ev) => {
+        const showEur = isDkkCurrency();
+        updateDonutTooltipDynamic(
+          els.summaryNetDonut,
+          summaryDonutSlices,
+          ev,
+          (v) => `${formatCurrency(v, state.settings.currency)}${showEur ? ` (${formatEur(v)})` : ''}`,
+          (idx) => {
+            if (hoveredSummaryDonutSlice !== idx) {
+              hoveredSummaryDonutSlice = idx;
+              renderSummaryDonut(computeSummaryMatrix());
+            }
+          },
+          els.summaryDonutTooltip
+        );
+      });
+
+      els.summaryNetDonut.addEventListener('mouseleave', () => {
+        if (hoveredSummaryDonutSlice !== -1) {
+          hoveredSummaryDonutSlice = -1;
+          renderSummaryDonut(computeSummaryMatrix());
+        }
+        if (els.summaryDonutTooltip) els.summaryDonutTooltip.hidden = true;
+      });
+    }
   }
 
   // =========================================================================
@@ -5139,6 +5210,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       renderTrendChart(periodShifts);
       renderEmployerShiftsChart(periodShifts);
       renderDonutCharts(periodShifts);
+    } else if (ui.activeView === 'summary') {
+      renderSummaryView();
     } else if (ui.activeView === 'expenses') {
       renderExpensesPage();
     }
@@ -5154,6 +5227,73 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (els.navExpensesBtn) {
       els.navExpensesBtn.addEventListener('click', () => setActiveView('expenses'));
     }
+    // Inline Summary table editing & SU mini table editing
+    const handleSummaryCellEdit = (inp) => {
+      const rowId = inp.dataset.summaryRow;
+      const empId = inp.dataset.summaryEmp;
+      if (!rowId || !empId) return;
+      const periodKey = getActivePeriodKey();
+      if (!state.summaryConfig || typeof state.summaryConfig !== 'object') {
+        state.summaryConfig = normalizeSummaryConfig(null);
+      }
+      if (!state.summaryConfig.values[periodKey]) state.summaryConfig.values[periodKey] = {};
+      if (!state.summaryConfig.values[periodKey][rowId]) state.summaryConfig.values[periodKey][rowId] = {};
+      const val = inp.value.trim();
+      if (val === '') {
+        delete state.summaryConfig.values[periodKey][rowId][empId];
+      } else {
+        state.summaryConfig.values[periodKey][rowId][empId] = val;
+      }
+      saveState();
+      renderSummaryView();
+      renderExpensesPage();
+    };
+
+    [els.summaryMainBody, els.summaryCompareBody].forEach((tbody) => {
+      if (!tbody) return;
+      tbody.addEventListener('change', (e) => {
+        const inp = e.target.closest('input[data-summary-row]');
+        if (inp) handleSummaryCellEdit(inp);
+      });
+      tbody.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.matches('input[data-summary-row]')) {
+          e.preventDefault();
+          e.target.blur();
+        }
+      });
+    });
+
+    const handleSuEdit = (field, inp) => {
+      const periodKey = getActivePeriodKey();
+      if (!state.summaryConfig || typeof state.summaryConfig !== 'object') {
+        state.summaryConfig = normalizeSummaryConfig(null);
+      }
+      if (!state.summaryConfig.su) state.summaryConfig.su = {};
+      if (!state.summaryConfig.su[periodKey]) state.summaryConfig.su[periodKey] = {};
+      const val = inp.value.trim();
+      if (val === '') {
+        delete state.summaryConfig.su[periodKey][field];
+      } else {
+        state.summaryConfig.su[periodKey][field] = val;
+      }
+      saveState();
+      renderSummaryView();
+      renderExpensesPage();
+    };
+
+    if (els.suGrossInput) {
+      els.suGrossInput.addEventListener('change', () => handleSuEdit('gross', els.suGrossInput));
+      els.suGrossInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); els.suGrossInput.blur(); }
+      });
+    }
+    if (els.suTaxInput) {
+      els.suTaxInput.addEventListener('change', () => handleSuEdit('tax', els.suTaxInput));
+      els.suTaxInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); els.suTaxInput.blur(); }
+      });
+    }
+
     if (els.editSummaryValuesBtn) {
       els.editSummaryValuesBtn.addEventListener('click', () => {
         openSettingsModal();
@@ -5366,7 +5506,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         renderSettingsPresets();
         renderSettingsEmployers();
         renderSettingsCategories();
-        renderSettingsSummaryValues();
         renderSettingsSummaryRows();
         ensureMissingTranslations();
         showToast(nextLang === 'en' ? 'Language set to English.' : 'Lingua impostata su Italiano.');
@@ -5483,10 +5622,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       });
     }
 
-    if (els.saveSummaryValuesBtn) {
-      els.saveSummaryValuesBtn.addEventListener('click', saveSummaryValuesFromSettings);
-    }
-
     if (els.addSummaryRowSettingsForm) {
       els.addSummaryRowSettingsForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -5515,7 +5650,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         els.newSummaryRowIt.value = '';
         if (els.newSummaryRowEn) els.newSummaryRowEn.value = '';
         renderSettingsSummaryRows();
-        renderSettingsSummaryValues();
         renderSummaryView();
         showToast(lang === 'en' ? `Row "${labelEn}" added.` : `Voce "${labelIt}" aggiunta.`);
       });
@@ -5666,12 +5800,15 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
             renderTrendChart(periodShifts);
             renderEmployerShiftsChart(periodShifts);
             renderDonutCharts(periodShifts);
+          } else if (ui.activeView === 'summary') {
+            renderSummaryDonut(computeSummaryMatrix());
           } else if (ui.activeView === 'expenses') {
             renderExpensesCharts();
           }
         });
       });
       ro.observe(els.chartsGrid);
+      if (els.summaryBottomGrid) ro.observe(els.summaryBottomGrid);
       if (els.expensesChartsGrid) ro.observe(els.expensesChartsGrid);
     } else {
       window.addEventListener('resize', () => {
@@ -5680,6 +5817,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
           renderTrendChart(periodShifts);
           renderEmployerShiftsChart(periodShifts);
           renderDonutCharts(periodShifts);
+        } else if (ui.activeView === 'summary') {
+          renderSummaryDonut(computeSummaryMatrix());
         } else if (ui.activeView === 'expenses') {
           renderExpensesCharts();
         }

@@ -695,7 +695,7 @@
                 <h3 class="card-title" id="summaryTableHeading" data-i18n="nav.summary">Resoconto</h3>
                 <span class="goal-month-pill" id="summaryPeriodBadge">Dicembre 2026</span>
               </div>
-              <button type="button" class="btn btn-outline btn-sm" id="editSummaryValuesBtn" data-i18n="summary.editBtn">Modifica voci e valori</button>
+              <button type="button" class="btn btn-outline btn-sm" id="editSummaryValuesBtn" data-i18n="summary.editBtn">Modifica nomi voci</button>
             </div>
 
             <div class="table-scroll">
@@ -713,6 +713,59 @@
               </table>
             </div>
           </article>
+
+          <div class="summary-bottom-grid" id="summaryBottomGrid">
+            <!-- Left: SU Mini Table -->
+            <article class="card summary-su-card" aria-labelledby="suCardHeading">
+              <div class="summary-su-header">
+                <h3 class="card-title" id="suCardHeading">SU</h3>
+              </div>
+              <table class="summary-su-table">
+                <tbody>
+                  <tr>
+                    <td data-i18n="summary.grossSu">gross SU</td>
+                    <td class="summary-val-col">
+                      <input type="text" inputmode="decimal" class="summary-inline-input" id="suGrossInput" placeholder="—" aria-label="gross SU" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="summary.suTax">SU tax</td>
+                    <td class="summary-val-col">
+                      <input type="text" inputmode="decimal" class="summary-inline-input" id="suTaxInput" placeholder="—" aria-label="SU tax" />
+                    </td>
+                  </tr>
+                  <tr class="is-su-net-row">
+                    <td data-i18n="summary.netSu">net SU</td>
+                    <td class="summary-val-col" id="suNetValue">0,00 DKK</td>
+                  </tr>
+                </tbody>
+              </table>
+            </article>
+
+            <!-- Right: Total Net + Donut Chart -->
+            <article class="card chart-card summary-total-net-card" aria-labelledby="summaryGrandNetHeading">
+              <div class="summary-total-net-top">
+                <div>
+                  <h3 class="card-title" id="summaryGrandNetHeading" data-i18n="summary.totalNetTitle">Netto totale</h3>
+                </div>
+                <div class="summary-grand-net-vals">
+                  <div class="summary-grand-net-val" id="summaryGrandNetValue">0,00 DKK</div>
+                  <div class="eur-sub" id="summaryGrandNetEur">≈ 0,00 €</div>
+                </div>
+              </div>
+              <div class="donut-panel">
+                <div class="canvas-wrap canvas-wrap-donut">
+                  <canvas id="summaryNetDonut"></canvas>
+                  <div class="donut-center" id="summaryNetCenter">
+                    <span class="donut-center-val">0 DKK</span>
+                    <span class="donut-center-lbl">≈ 0 €</span>
+                  </div>
+                </div>
+                <ul class="donut-legend" id="summaryNetLegend"></ul>
+              </div>
+              <div class="chart-tooltip" id="summaryDonutTooltip" hidden></div>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -946,16 +999,9 @@
           </form>
         </section>
 
-        <!-- Summary Table Configuration & Manual Values -->
+        <!-- Summary Table Row Names Management -->
         <section class="settings-section" id="settingsSummarySection">
-          <h3 class="settings-heading" data-i18n="settings.summaryHeading">Tabella Resoconto</h3>
-          <p class="field-hint" id="settingsSummaryPeriodHint"></p>
-          <div class="summary-values-editor" id="settingsSummaryValuesEditor"></div>
-          <div class="settings-save-row">
-            <button type="button" class="btn btn-primary btn-sm" id="saveSummaryValuesBtn" data-i18n="settings.saveSummaryValues">Salva valori resoconto</button>
-          </div>
-
-          <h4 class="settings-subheading" data-i18n="settings.summaryRowsHeading">Voci della tabella</h4>
+          <h3 class="settings-heading" data-i18n="settings.summaryRowsHeading">Voci tabella Resoconto</h3>
           <div class="employers-list" id="settingsSummaryRowsList"></div>
 
           <form id="addSummaryRowSettingsForm" class="add-summary-row">
