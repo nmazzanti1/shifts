@@ -2411,7 +2411,7 @@ textarea:focus-visible {
 }
 
 .summary-sheet-table thead th.summary-emp-col {
-  background-color: var(--emp-col-head-bg, var(--surface-subtle));
+  background: linear-gradient(180deg, var(--emp-col-head-bg, var(--surface-subtle)), var(--emp-col-bg, transparent));
 }
 
 .summary-sheet-table td.summary-emp-col {
@@ -2419,12 +2419,12 @@ textarea:focus-visible {
 }
 
 .summary-sheet-table thead th.summary-total-col {
-  background-color: rgba(16, 185, 129, 0.18);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
   color: var(--green);
 }
 
 [data-theme="dark"] .summary-sheet-table thead th.summary-total-col {
-  background-color: rgba(16, 185, 129, 0.24);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.28), rgba(16, 185, 129, 0.16));
 }
 
 .summary-sheet-table td:first-child {
@@ -2442,11 +2442,11 @@ textarea:focus-visible {
 
 .summary-sheet-table td.summary-total-col {
   font-weight: 700;
-  background-color: rgba(16, 185, 129, 0.1);
+  background-color: rgba(16, 185, 129, 0.11);
 }
 
 [data-theme="dark"] .summary-sheet-table td.summary-total-col {
-  background-color: rgba(16, 185, 129, 0.15);
+  background-color: rgba(16, 185, 129, 0.18);
 }
 
 .summary-inline-input {
@@ -2454,8 +2454,9 @@ textarea:focus-visible {
   max-width: 130px;
   padding: 4px 8px;
   border-radius: 7px;
-  border: 1px solid transparent;
-  background-color: rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--border);
+  background-color: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
   color: var(--text-primary);
   font: inherit;
   font-variant-numeric: tabular-nums;
@@ -2464,18 +2465,32 @@ textarea:focus-visible {
 }
 
 [data-theme="dark"] .summary-inline-input {
-  background-color: rgba(15, 23, 42, 0.35);
+  background-color: rgba(15, 23, 42, 0.38);
 }
 
-.summary-inline-input:hover {
+.summary-inline-input:hover:not([readonly]) {
   border-color: var(--border-strong);
 }
 
-.summary-inline-input:focus {
+.summary-inline-input:focus:not([readonly]) {
   outline: none;
   border-color: var(--accent);
   background-color: var(--surface-solid);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.summary-inline-input[readonly] {
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  cursor: default;
+  padding-right: 0;
+  font-weight: 600;
+}
+
+.summary-inline-input[readonly]:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .summary-bottom-grid {
@@ -2490,13 +2505,15 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: rgba(254, 240, 138, 0.34);
-  border-color: rgba(234, 179, 8, 0.32);
+  background: linear-gradient(155deg, rgba(234, 179, 8, 0.15), var(--surface) 75%);
+  border-color: rgba(234, 179, 8, 0.34);
+  box-shadow: 0 14px 36px rgba(234, 179, 8, 0.14), var(--shadow-md), var(--glass-highlight);
 }
 
 [data-theme="dark"] .summary-su-card {
-  background: rgba(234, 179, 8, 0.13);
-  border-color: rgba(250, 204, 21, 0.28);
+  background: linear-gradient(155deg, rgba(234, 179, 8, 0.22), var(--surface) 75%);
+  border-color: rgba(250, 204, 21, 0.38);
+  box-shadow: 0 14px 36px rgba(234, 179, 8, 0.2), var(--shadow-md), var(--glass-highlight);
 }
 
 .summary-su-header {
@@ -2540,13 +2557,15 @@ textarea:focus-visible {
 
 .summary-total-net-card {
   padding: 18px 20px;
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.3);
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.14), var(--surface) 75%);
+  border-color: rgba(16, 185, 129, 0.34);
+  box-shadow: 0 14px 36px rgba(16, 185, 129, 0.15), var(--shadow-md), var(--glass-highlight);
 }
 
 [data-theme="dark"] .summary-total-net-card {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: rgba(52, 211, 153, 0.28);
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.22), var(--surface) 75%);
+  border-color: rgba(52, 211, 153, 0.38);
+  box-shadow: 0 14px 36px rgba(16, 185, 129, 0.22), var(--shadow-md), var(--glass-highlight);
 }
 
 .summary-total-net-top {

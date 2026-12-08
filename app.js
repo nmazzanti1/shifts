@@ -83,7 +83,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     { id: 'gross_hour', labelIt: 'Lordo/ora', labelEn: 'Gross/hour', section: 'main', kind: 'auto', visible: true },
     { id: 'tips', labelIt: 'Mance', labelEn: 'Tips', section: 'main', kind: 'manual', unit: 'currency', visible: true },
     { id: 'total_gross', labelIt: 'Lordo totale', labelEn: 'Total gross', section: 'main', kind: 'auto', emphasis: true, visible: true },
-    { id: 'am_rate', labelIt: 'Aliquota AM-Bidrag', labelEn: 'AM-Bidrag rate', section: 'main', kind: 'manual', unit: 'percent', visible: true },
+    { id: 'am_rate', labelIt: 'Aliquota AM-Bidrag', labelEn: 'AM-Bidrag rate', section: 'main', kind: 'auto', visible: true },
     { id: 'am_amount', labelIt: 'Importo AM-Bidrag', labelEn: 'AM-Bidrag amount', section: 'main', kind: 'auto', visible: true },
     { id: 'pre_tax', labelIt: 'Reddito pre-tasse', labelEn: 'Pre-tax income', section: 'main', kind: 'auto', visible: true },
     { id: 'exemption', labelIt: 'Esenzione', labelEn: 'Exemption', section: 'main', kind: 'manual', unit: 'currency', visible: true },
@@ -104,6 +104,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     language: 'it',
     currency: 'DKK',
     taxRate: 38,
+    amBidragRate: 8,
     goalType: 'net',
     goalNetAmount: 12000,
     goalHours: 120,
@@ -265,6 +266,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       'settings.language': 'Lingua',
       'settings.currency': 'Valuta principale',
       'settings.taxRate': 'Trattenute / Tasse stimate (%)',
+      'settings.amBidragRate': 'AM-Bidrag (%)',
       'settings.goalNet': 'Obiettivo mensile netto',
       'settings.goalHours': 'Obiettivo mensile ore (h)',
       'settings.eurHint': 'Tasso di conversione EUR predefinito: 1 EUR = 7,47 DKK.',
@@ -451,6 +453,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       'settings.language': 'Language',
       'settings.currency': 'Primary currency',
       'settings.taxRate': 'Estimated tax / deductions (%)',
+      'settings.amBidragRate': 'AM-Bidrag (%)',
       'settings.goalNet': 'Monthly net goal',
       'settings.goalHours': 'Monthly hours goal (h)',
       'settings.eurHint': 'Default EUR exchange rate: 1 EUR = 7.47 DKK.',
@@ -942,6 +945,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       language: rawSettings.language === 'en' ? 'en' : 'it',
       currency: String(rawSettings.currency || DEFAULT_SETTINGS.currency),
       taxRate: Number.isFinite(Number(rawSettings.taxRate)) ? Number(rawSettings.taxRate) : DEFAULT_SETTINGS.taxRate,
+      amBidragRate: Number.isFinite(Number(rawSettings.amBidragRate)) ? Number(rawSettings.amBidragRate) : DEFAULT_SETTINGS.amBidragRate,
       goalType: rawSettings.goalType === 'hours' ? 'hours' : 'net',
       goalNetAmount: Number(rawSettings.goalNetAmount) || DEFAULT_SETTINGS.goalNetAmount,
       goalHours: Number(rawSettings.goalHours) || DEFAULT_SETTINGS.goalHours,
@@ -1794,6 +1798,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     settingLanguage: document.getElementById('settingLanguage'),
     settingCurrency: document.getElementById('settingCurrency'),
     settingTaxRate: document.getElementById('settingTaxRate'),
+    settingAmBidragRate: document.getElementById('settingAmBidragRate'),
     settingGoalNet: document.getElementById('settingGoalNet'),
     settingGoalHours: document.getElementById('settingGoalHours'),
     saveGeneralSettingsBtn: document.getElementById('saveGeneralSettingsBtn'),
@@ -3046,11 +3051,15 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     return v === undefined || v === null ? '' : String(v);
   }
 
-  function getManualSummaryNum(periodKey, rowId, empId) {
-    const raw = getManualSummaryRaw(periodKey, rowId, empId).trim().replace(',', '.');
-    if (raw === '') return null;
-    const n = Number(raw);
+  function parseLooseDecimal(rawStr) {
+    const cleaned = String(rawStr || '').trim().replace(/[%a-zA-Z\s]/g, '').replace(',', '.');
+    if (cleaned === '') return null;
+    const n = Number(cleaned);
     return Number.isFinite(n) ? n : null;
+  }
+
+  function getManualSummaryNum(periodKey, rowId, empId) {
+    return parseLooseDecimal(getManualSummaryRaw(periodKey, rowId, empId));
   }
 
   function getSuRaw(periodKey, field) {
@@ -3061,19 +3070,79 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   }
 
   function getSuNum(periodKey, field) {
-    const raw = getSuRaw(periodKey, field).trim().replace(',', '.');
-    if (raw === '') return null;
-    const n = Number(raw);
-    return Number.isFinite(n) ? n : null;
+    return parseLooseDecimal(getSuRaw(periodKey, field));
   }
 
-  function computeSummaryMatrixForPeriod(periodKey, range) {
+  function getPeriodMonthWeights(periodType, anchorDate) {
+    const a = anchorDate || new Date();
+    if (periodType === 'month') {
+      return [{ monthKey: `month:${getMonthKey(a)}`, weight: 1 }];
+    }
+    if (periodType === 'week') {
+      const mon = getMondayOfWeek(a);
+      const map = new Map();
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(mon, i);
+        const mk = `month:${getMonthKey(d)}`;
+        const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        map.set(mk, (map.get(mk) || 0) + (1 / daysInMonth));
+      }
+      return Array.from(map.entries()).map(([monthKey, weight]) => ({ monthKey, weight }));
+    }
+    if (periodType === 'year') {
+      const y = a.getFullYear();
+      const out = [];
+      for (let m = 1; m <= 12; m++) {
+        out.push({ monthKey: `month:${y}-${String(m).padStart(2, '0')}`, weight: 1 });
+      }
+      return out;
+    }
+    // 'all': sum across all stored monthly keys
+    const keys = new Set();
+    const vals = state.summaryConfig && state.summaryConfig.values ? state.summaryConfig.values : {};
+    const su = state.summaryConfig && state.summaryConfig.su ? state.summaryConfig.su : {};
+    Object.keys(vals).forEach((k) => { if (k.startsWith('month:')) keys.add(k); });
+    Object.keys(su).forEach((k) => { if (k.startsWith('month:')) keys.add(k); });
+    return Array.from(keys).sort().map((monthKey) => ({ monthKey, weight: 1 }));
+  }
+
+  function getAggregatedManualNum(weights, rowId, empId) {
+    let sum = 0;
+    let hasAny = false;
+    for (const { monthKey, weight } of weights) {
+      const val = getManualSummaryNum(monthKey, rowId, empId);
+      if (val !== null) {
+        sum += val * weight;
+        hasAny = true;
+      }
+    }
+    return hasAny ? sum : null;
+  }
+
+  function getAggregatedSuNum(weights, field) {
+    let sum = 0;
+    let hasAny = false;
+    for (const { monthKey, weight } of weights) {
+      const val = getSuNum(monthKey, field);
+      if (val !== null) {
+        sum += val * weight;
+        hasAny = true;
+      }
+    }
+    return hasAny ? sum : null;
+  }
+
+  function computeSummaryMatrixForPeriod(periodType, anchorDate, range) {
     const periodShiftsAll = state.shifts.filter((s) => {
       if (range && (s.date < range.start || s.date > range.end)) return false;
       return true;
     });
     const employers = state.employers.length > 0 ? state.employers : DEFAULT_EMPLOYERS;
-    const taxRate = Number(state.settings.taxRate) || 0;
+    const taxRate = Number.isFinite(Number(state.settings.taxRate)) ? Number(state.settings.taxRate) : 38;
+    const amRate = Number.isFinite(Number(state.settings.amBidragRate)) ? Number(state.settings.amBidragRate) : 8;
+    const weights = getPeriodMonthWeights(periodType, anchorDate);
+    const periodKey = periodType === 'month' ? `month:${getMonthKey(anchorDate || new Date())}` : getActivePeriodKey();
+    const isEditable = periodType === 'month';
 
     const perEmp = new Map();
     const allWorkedDays = new Set();
@@ -3094,26 +3163,19 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
       const days = daySet.size;
       const grossHour = hours > 0 ? shiftsGross / hours : emp.hourlyRate;
-      const tips = getManualSummaryNum(periodKey, 'tips', emp.id);
+      const tips = getAggregatedManualNum(weights, 'tips', emp.id);
       const totalGross = shiftsGross + (tips !== null ? tips : 0);
-      const amRate = getManualSummaryNum(periodKey, 'am_rate', emp.id);
-      const amAmount = amRate !== null ? totalGross * (amRate / 100) : null;
-      const preTax = amAmount !== null ? totalGross - amAmount : null;
-      const exemption = getManualSummaryNum(periodKey, 'exemption', emp.id);
-      const taxable = (preTax !== null || exemption !== null)
-        ? Math.max(0, (preTax !== null ? preTax : totalGross) - (exemption !== null ? exemption : 0))
-        : null;
-      const taxPaid = taxable !== null
-        ? taxable * (taxRate / 100)
-        : totalGross * (taxRate / 100);
-      const net = taxable !== null
-        ? (preTax !== null ? preTax : totalGross) - taxPaid
-        : totalGross - taxPaid;
+      const amAmount = totalGross * (amRate / 100);
+      const preTax = totalGross - amAmount;
+      const exemption = getAggregatedManualNum(weights, 'exemption', emp.id);
+      const taxable = Math.max(0, preTax - (exemption !== null ? exemption : 0));
+      const taxPaid = taxable * (taxRate / 100);
+      const net = preTax - taxPaid;
       const netEur = net / EUR_RATE;
       const netHour = hours > 0 ? net / hours : null;
       const netHourEur = netHour !== null ? netHour / EUR_RATE : null;
       const expectedNet = net;
-      const realNet = getManualSummaryNum(periodKey, 'real_net', emp.id);
+      const realNet = getAggregatedManualNum(weights, 'real_net', emp.id);
       const effectiveNet = realNet !== null ? realNet : expectedNet;
       const difference = realNet !== null ? realNet - expectedNet : null;
       const diffPct = (difference !== null && expectedNet > 0) ? (difference / expectedNet) * 100 : null;
@@ -3162,11 +3224,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const totalDiff = totalRealNet !== null ? totalRealNet - totalExpectedNet : null;
     const totalDiffPct = (totalDiff !== null && totalExpectedNet > 0) ? (totalDiff / totalExpectedNet) * 100 : null;
 
-    const amRates = list.map((x) => x.amRate).filter((v) => v !== null);
-    const unifiedAmRate = amRates.length > 0 && amRates.every((v) => v === amRates[0]) ? amRates[0] : null;
-
-    const suGross = getSuNum(periodKey, 'gross');
-    const suTax = getSuNum(periodKey, 'tax');
+    const suGross = getAggregatedSuNum(weights, 'gross');
+    const suTax = getAggregatedSuNum(weights, 'tax');
     const netSu = (suGross !== null || suTax !== null) ? ((suGross || 0) - (suTax || 0)) : 0;
     const grandTotalNet = workplacesEffectiveNet + netSu;
 
@@ -3176,11 +3235,11 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       grossHour: totalHours > 0 ? totalShiftsGross / totalHours : null,
       tips: sumNullable('tips'),
       totalGross,
-      amRate: unifiedAmRate,
-      amAmount: sumNullable('amAmount'),
-      preTax: sumNullable('preTax'),
+      amRate,
+      amAmount: sumField('amAmount'),
+      preTax: sumField('preTax'),
       exemption: sumNullable('exemption'),
-      taxable: sumNullable('taxable'),
+      taxable: sumField('taxable'),
       taxRate,
       taxPaid: sumField('taxPaid'),
       net: totalNet,
@@ -3199,6 +3258,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       perEmp,
       total,
       periodKey,
+      weights,
+      isEditable,
       shiftCount: periodShiftsAll.length,
       suGross,
       suTax,
@@ -3208,19 +3269,20 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   }
 
   function computeSummaryMatrix() {
-    return computeSummaryMatrixForPeriod(getActivePeriodKey(), getPeriodRange());
+    return computeSummaryMatrixForPeriod(ui.periodType, ui.anchorDate, getPeriodRange());
   }
 
-  function formatSummaryCell(row, empId, data, periodKey) {
+  function formatSummaryCell(row, empId, data, periodKey, weights = null) {
     const cur = state.settings.currency;
     if (!data) return { text: '', cls: '' };
 
     if (row.kind === 'custom') {
+      const activeWeights = weights || [{ monthKey: periodKey, weight: 1 }];
       if (empId === '__total__') {
         let sum = 0;
         let hasAny = false;
         for (const emp of state.employers) {
-          const n = getManualSummaryNum(periodKey, row.id, emp.id);
+          const n = getAggregatedManualNum(activeWeights, row.id, emp.id);
           if (n !== null) {
             sum += n;
             hasAny = true;
@@ -3228,10 +3290,13 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         }
         return { text: hasAny ? formatCurrency(sum, cur) : '', cls: '' };
       }
-      const raw = getManualSummaryRaw(periodKey, row.id, empId).trim();
-      if (!raw) return { text: '', cls: '' };
-      const num = getManualSummaryNum(periodKey, row.id, empId);
-      return { text: num !== null ? formatCurrency(num, cur) : raw, cls: '' };
+      const n = getAggregatedManualNum(activeWeights, row.id, empId);
+      if (n !== null) return { text: formatCurrency(n, cur), cls: '' };
+      if (activeWeights.length === 1 && activeWeights[0].weight === 1) {
+        const raw = getManualSummaryRaw(activeWeights[0].monthKey, row.id, empId).trim();
+        return { text: raw, cls: '' };
+      }
+      return { text: '', cls: '' };
     }
 
     switch (row.id) {
@@ -3295,8 +3360,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   function getEmpColStyle(hex) {
     const { r, g, b } = hexToRgb(hex);
     const isDark = state.settings.theme === 'dark';
-    const bg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.14 : 0.08})`;
-    const headBg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.24 : 0.15})`;
+    const bg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.16 : 0.10})`;
+    const headBg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.28 : 0.18})`;
     return `--emp-col-bg:${bg};--emp-col-head-bg:${headBg};`;
   }
 
@@ -3355,7 +3420,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
 
     const matrix = computeSummaryMatrix();
-    const { employers, perEmp, total, periodKey } = matrix;
+    const { employers, perEmp, total, periodKey, weights, isEditable } = matrix;
     const cur = state.settings.currency;
     const showEur = isDkkCurrency();
     const rows = (state.summaryConfig && Array.isArray(state.summaryConfig.rows) && state.summaryConfig.rows.length > 0)
@@ -3388,10 +3453,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         if (row.isNet) trClasses.push('is-net-row');
         if (row.italic) trClasses.push('is-italic-row');
 
-        const isEditable = row.kind === 'manual' || row.kind === 'custom';
+        const canEditRow = isEditable && (row.kind === 'manual' || row.kind === 'custom');
         const empCells = employers.map((emp) => {
           const styleAttr = `style="${getEmpColStyle(emp.color)}"`;
-          if (isEditable) {
+          if (canEditRow) {
             const rawVal = getManualSummaryRaw(periodKey, row.id, emp.id);
             return `
               <td class="summary-val-col summary-emp-col" ${styleAttr}>
@@ -3408,16 +3473,16 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
               </td>
             `;
           }
-          const cell = formatSummaryCell(row, emp.id, perEmp.get(emp.id), periodKey);
-          return `<td class="summary-val-col summary-emp-col ${cell.cls}" ${styleAttr}>${escapeHtml(cell.text)}</td>`;
+          const cell = formatSummaryCell(row, emp.id, perEmp.get(emp.id), periodKey, weights);
+          return `<td class="summary-val-col summary-emp-col ${cell.cls}" data-cell-row="${escapeHtml(row.id)}" data-cell-emp="${escapeHtml(emp.id)}" ${styleAttr}>${escapeHtml(cell.text)}</td>`;
         }).join('');
 
-        const totCell = formatSummaryCell(row, '__total__', total, periodKey);
+        const totCell = formatSummaryCell(row, '__total__', total, periodKey, weights);
         return `
           <tr class="${trClasses.join(' ')}">
             <td>${escapeHtml(getSummaryRowLabel(row))}</td>
             ${empCells}
-            <td class="summary-val-col summary-total-col ${totCell.cls}">${escapeHtml(totCell.text)}</td>
+            <td class="summary-val-col summary-total-col ${totCell.cls}" data-cell-row="${escapeHtml(row.id)}" data-cell-emp="__total__">${escapeHtml(totCell.text)}</td>
           </tr>
         `;
       }).join('');
@@ -3430,9 +3495,19 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (els.summaryCompareBody) els.summaryCompareBody.innerHTML = compareHtml;
     if (els.summaryCompareCard) els.summaryCompareCard.hidden = !compareHtml.trim();
 
-    // Update SU mini table & Grand Total Net card
-    if (els.suGrossInput) els.suGrossInput.value = getSuRaw(periodKey, 'gross');
-    if (els.suTaxInput) els.suTaxInput.value = getSuRaw(periodKey, 'tax');
+    // Update SU mini table (editable only in monthly view; prorated/summed read-only otherwise)
+    if (els.suGrossInput) {
+      els.suGrossInput.readOnly = !isEditable;
+      els.suGrossInput.value = isEditable
+        ? getSuRaw(periodKey, 'gross')
+        : (matrix.suGross !== null ? formatCurrency(matrix.suGross, cur) : '—');
+    }
+    if (els.suTaxInput) {
+      els.suTaxInput.readOnly = !isEditable;
+      els.suTaxInput.value = isEditable
+        ? getSuRaw(periodKey, 'tax')
+        : (matrix.suTax !== null ? formatCurrency(matrix.suTax, cur) : '—');
+    }
     if (els.suNetValue) els.suNetValue.textContent = formatCurrency(matrix.netSu, cur);
     if (els.summaryGrandNetValue) els.summaryGrandNetValue.textContent = formatCurrency(matrix.grandTotalNet, cur);
     if (els.summaryGrandNetEur) {
@@ -3443,6 +3518,43 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (ui.activeView === 'summary') {
       renderSummaryDonut(matrix);
     }
+  }
+
+  function refreshSummaryComputedCells() {
+    const matrix = computeSummaryMatrix();
+    const { perEmp, total, periodKey, weights } = matrix;
+    const cur = state.settings.currency;
+    const showEur = isDkkCurrency();
+    const rows = (state.summaryConfig && Array.isArray(state.summaryConfig.rows) && state.summaryConfig.rows.length > 0)
+      ? state.summaryConfig.rows
+      : DEFAULT_SUMMARY_ROWS;
+    const rowMap = new Map(rows.map((r) => [r.id, r]));
+
+    [els.summaryMainBody, els.summaryCompareBody].forEach((tbody) => {
+      if (!tbody) return;
+      tbody.querySelectorAll('td[data-cell-row]').forEach((td) => {
+        const row = rowMap.get(td.dataset.cellRow);
+        const empId = td.dataset.cellEmp;
+        if (!row || !empId) return;
+        const data = empId === '__total__' ? total : perEmp.get(empId);
+        const cell = formatSummaryCell(row, empId, data, periodKey, weights);
+        td.textContent = cell.text;
+        td.classList.remove('summary-diff-pos', 'summary-diff-neg');
+        if (cell.cls) td.classList.add(cell.cls);
+      });
+    });
+
+    if (els.suNetValue) els.suNetValue.textContent = formatCurrency(matrix.netSu, cur);
+    if (els.summaryGrandNetValue) els.summaryGrandNetValue.textContent = formatCurrency(matrix.grandTotalNet, cur);
+    if (els.summaryGrandNetEur) {
+      els.summaryGrandNetEur.textContent = formatEur(matrix.grandTotalNet);
+      els.summaryGrandNetEur.hidden = !showEur;
+    }
+
+    if (ui.activeView === 'summary') {
+      renderSummaryDonut(matrix);
+    }
+    renderExpensesPage();
   }
 
   // =========================================================================
@@ -3538,7 +3650,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const startDate = new Date(y, (m || 1) - 1, 1);
     const endDate = new Date(y, (m || 1), 0);
     const range = { start: toISODate(startDate), end: toISODate(endDate), startDate, endDate };
-    const matrix = computeSummaryMatrixForPeriod(`month:${monthKey}`, range);
+    const matrix = computeSummaryMatrixForPeriod('month', startDate, range);
     return { netIncome: matrix.grandTotalNet, shiftCount: matrix.shiftCount };
   }
 
@@ -4476,6 +4588,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
           language: rawSettings.language === 'en' ? 'en' : 'it',
           currency: String(rawSettings.currency || DEFAULT_SETTINGS.currency),
           taxRate: Number.isFinite(Number(rawSettings.taxRate)) ? Number(rawSettings.taxRate) : DEFAULT_SETTINGS.taxRate,
+          amBidragRate: Number.isFinite(Number(rawSettings.amBidragRate)) ? Number(rawSettings.amBidragRate) : DEFAULT_SETTINGS.amBidragRate,
           goalType: rawSettings.goalType === 'hours' ? 'hours' : 'net',
           goalNetAmount: Number(rawSettings.goalNetAmount) || DEFAULT_SETTINGS.goalNetAmount,
           goalHours: Number(rawSettings.goalHours) || DEFAULT_SETTINGS.goalHours,
@@ -4519,6 +4632,9 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (els.settingLanguage) els.settingLanguage.value = getLang();
     els.settingCurrency.value = state.settings.currency;
     els.settingTaxRate.value = String(state.settings.taxRate);
+    if (els.settingAmBidragRate) {
+      els.settingAmBidragRate.value = String(Number.isFinite(Number(state.settings.amBidragRate)) ? state.settings.amBidragRate : 8);
+    }
     els.settingGoalNet.value = String(state.settings.goalNetAmount);
     els.settingGoalHours.value = String(state.settings.goalHours);
 
@@ -5227,12 +5343,13 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (els.navExpensesBtn) {
       els.navExpensesBtn.addEventListener('click', () => setActiveView('expenses'));
     }
-    // Inline Summary table editing & SU mini table editing
-    const handleSummaryCellEdit = (inp) => {
+    // Inline Summary table editing & SU mini table editing (monthly view ONLY)
+    const applySummaryCellDraft = (inp) => {
+      if (ui.periodType !== 'month') return;
       const rowId = inp.dataset.summaryRow;
       const empId = inp.dataset.summaryEmp;
       if (!rowId || !empId) return;
-      const periodKey = getActivePeriodKey();
+      const periodKey = `month:${getMonthKey(ui.anchorDate || new Date())}`;
       if (!state.summaryConfig || typeof state.summaryConfig !== 'object') {
         state.summaryConfig = normalizeSummaryConfig(null);
       }
@@ -5244,16 +5361,22 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       } else {
         state.summaryConfig.values[periodKey][rowId][empId] = val;
       }
-      saveState();
-      renderSummaryView();
-      renderExpensesPage();
     };
 
     [els.summaryMainBody, els.summaryCompareBody].forEach((tbody) => {
       if (!tbody) return;
+      tbody.addEventListener('input', (e) => {
+        const inp = e.target.closest('input[data-summary-row]');
+        if (!inp || ui.periodType !== 'month') return;
+        applySummaryCellDraft(inp);
+        refreshSummaryComputedCells();
+      });
       tbody.addEventListener('change', (e) => {
         const inp = e.target.closest('input[data-summary-row]');
-        if (inp) handleSummaryCellEdit(inp);
+        if (!inp || ui.periodType !== 'month') return;
+        applySummaryCellDraft(inp);
+        saveState();
+        refreshSummaryComputedCells();
       });
       tbody.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && e.target.matches('input[data-summary-row]')) {
@@ -5263,8 +5386,9 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       });
     });
 
-    const handleSuEdit = (field, inp) => {
-      const periodKey = getActivePeriodKey();
+    const applySuDraft = (field, inp) => {
+      if (ui.periodType !== 'month') return;
+      const periodKey = `month:${getMonthKey(ui.anchorDate || new Date())}`;
       if (!state.summaryConfig || typeof state.summaryConfig !== 'object') {
         state.summaryConfig = normalizeSummaryConfig(null);
       }
@@ -5276,19 +5400,36 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       } else {
         state.summaryConfig.su[periodKey][field] = val;
       }
-      saveState();
-      renderSummaryView();
-      renderExpensesPage();
     };
 
     if (els.suGrossInput) {
-      els.suGrossInput.addEventListener('change', () => handleSuEdit('gross', els.suGrossInput));
+      els.suGrossInput.addEventListener('input', () => {
+        if (ui.periodType !== 'month') return;
+        applySuDraft('gross', els.suGrossInput);
+        refreshSummaryComputedCells();
+      });
+      els.suGrossInput.addEventListener('change', () => {
+        if (ui.periodType !== 'month') return;
+        applySuDraft('gross', els.suGrossInput);
+        saveState();
+        refreshSummaryComputedCells();
+      });
       els.suGrossInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); els.suGrossInput.blur(); }
       });
     }
     if (els.suTaxInput) {
-      els.suTaxInput.addEventListener('change', () => handleSuEdit('tax', els.suTaxInput));
+      els.suTaxInput.addEventListener('input', () => {
+        if (ui.periodType !== 'month') return;
+        applySuDraft('tax', els.suTaxInput);
+        refreshSummaryComputedCells();
+      });
+      els.suTaxInput.addEventListener('change', () => {
+        if (ui.periodType !== 'month') return;
+        applySuDraft('tax', els.suTaxInput);
+        saveState();
+        refreshSummaryComputedCells();
+      });
       els.suTaxInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); els.suTaxInput.blur(); }
       });
@@ -5517,12 +5658,16 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       const langChanged = state.settings.language !== nextLang;
       const cur = (els.settingCurrency.value || 'DKK').trim().toUpperCase();
       const taxRate = Math.min(80, Math.max(0, Number(els.settingTaxRate.value) || 0));
+      const amBidragRate = els.settingAmBidragRate
+        ? Math.min(50, Math.max(0, Number(els.settingAmBidragRate.value) || 0))
+        : (Number.isFinite(Number(state.settings.amBidragRate)) ? state.settings.amBidragRate : 8);
       const goalNet = Math.max(1, Number(els.settingGoalNet.value) || 12000);
       const goalHours = Math.max(1, Number(els.settingGoalHours.value) || 120);
 
       state.settings.language = nextLang;
       state.settings.currency = cur || 'DKK';
       state.settings.taxRate = taxRate;
+      state.settings.amBidragRate = amBidragRate;
       state.settings.goalNetAmount = goalNet;
       state.settings.goalHours = goalHours;
 
