@@ -18,7 +18,7 @@
   <div class="auth-overlay" id="authOverlay">
     <div class="card auth-loading" id="authLoading">
       <div class="auth-spinner" aria-hidden="true"></div>
-      <span>Verifica accesso...</span>
+      <span data-i18n="auth.checking">Verifica accesso...</span>
     </div>
 
     <div class="card auth-card" id="authCard" hidden>
@@ -33,24 +33,24 @@
       </div>
 
       <div class="segmented auth-mode-tabs" role="tablist" aria-label="Modalità accesso">
-        <button type="button" class="seg-btn active" id="authTabLogin" role="tab" aria-selected="true">Accedi</button>
-        <button type="button" class="seg-btn" id="authTabRegister" role="tab" aria-selected="false">Registrati</button>
+        <button type="button" class="seg-btn active" id="authTabLogin" role="tab" aria-selected="true" data-i18n="auth.loginTab">Accedi</button>
+        <button type="button" class="seg-btn" id="authTabRegister" role="tab" aria-selected="false" data-i18n="auth.registerTab">Registrati</button>
       </div>
 
       <form id="authForm" class="auth-form" novalidate>
         <div class="form-group">
-          <label for="authEmail" class="field-label">Email</label>
-          <input type="email" id="authEmail" class="text-input" placeholder="nome@esempio.com" autocomplete="email" required />
+          <label for="authEmail" class="field-label" data-i18n="auth.email">Email</label>
+          <input type="email" id="authEmail" class="text-input" placeholder="nome@esempio.com" data-i18n-placeholder="auth.emailPlaceholder" autocomplete="email" required />
         </div>
 
         <div class="form-group">
-          <label for="authPassword" class="field-label">Password</label>
-          <input type="password" id="authPassword" class="text-input" placeholder="Almeno 6 caratteri" autocomplete="current-password" minlength="6" required />
+          <label for="authPassword" class="field-label" data-i18n="auth.password">Password</label>
+          <input type="password" id="authPassword" class="text-input" placeholder="Almeno 6 caratteri" data-i18n-placeholder="auth.passwordPlaceholder" autocomplete="current-password" minlength="6" required />
         </div>
 
         <p class="form-error" id="authErrorMsg" role="alert" hidden></p>
 
-        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Accedi</button>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn" data-i18n="auth.loginBtn">Accedi</button>
       </form>
     </div>
 
@@ -94,11 +94,7 @@
       </button>
       <div class="mobile-brand">
         <span class="brand-title">Shifts</span>
-        <span class="mobile-view-pill" id="mobileViewLabel" hidden>Home</span>
-      </div>
-      <div class="segmented compact mobile-section-toggle" id="mobileSectionToggle" role="tablist" aria-label="Main sections">
-        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-section="shifts" id="mobileTabShiftsBtn">Shifts</button>
-        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-section="expenses" id="mobileTabExpensesBtn">Expenses</button>
+        <span class="mobile-view-pill" id="mobileViewLabel">Home</span>
       </div>
       <button type="button" class="btn-icon" id="mobileThemeBtn" aria-label="Cambia tema chiaro/scuro">
         <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -163,7 +159,7 @@
             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
             <line x1="2" y1="10" x2="22" y2="10"></line>
           </svg>
-          <span>Expenses</span>
+          <span data-i18n="nav.expenses">Spese</span>
         </button>
 
         <div class="nav-accordion" id="exportAccordion">
@@ -174,7 +170,7 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Esporta</span>
+              <span data-i18n="nav.export">Esporta</span>
             </span>
             <svg class="nav-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9"></polyline>
@@ -182,58 +178,58 @@
           </button>
 
           <div class="nav-submenu" id="exportSubmenu" hidden>
-            <button type="button" class="nav-subitem" id="exportCsvBtn" title="Esporta i turni in formato CSV per Excel">
+            <button type="button" class="nav-subitem" id="exportCsvBtn" data-i18n-title="nav.exportShiftsCsvTitle" title="Esporta i turni in formato CSV per Excel">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
-              <span>Esporta CSV (Excel)</span>
+              <span data-i18n="nav.exportShiftsCsv">Esporta CSV (Excel)</span>
             </button>
 
-            <button type="button" class="nav-subitem" id="exportExpensesCsvBtn" title="Esporta le spese in formato CSV per Excel">
+            <button type="button" class="nav-subitem" id="exportExpensesCsvBtn" data-i18n-title="nav.exportExpensesCsvTitle" title="Esporta le spese in formato CSV per Excel">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
-              <span>Esporta Spese CSV (Excel)</span>
+              <span data-i18n="nav.exportExpensesCsv">Esporta Spese CSV (Excel)</span>
             </button>
 
-            <button type="button" class="nav-subitem" id="exportJsonBtn" title="Scarica backup completo in JSON">
+            <button type="button" class="nav-subitem" id="exportJsonBtn" data-i18n-title="nav.exportJsonTitle" title="Scarica backup completo in JSON">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Esporta backup JSON</span>
+              <span data-i18n="nav.exportJson">Esporta backup JSON</span>
             </button>
 
-            <button type="button" class="nav-subitem" id="importJsonBtn" title="Ripristina backup da file JSON">
+            <button type="button" class="nav-subitem" id="importJsonBtn" data-i18n-title="nav.importJsonTitle" title="Ripristina backup da file JSON">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <span>Importa backup JSON</span>
+              <span data-i18n="nav.importJson">Importa backup JSON</span>
             </button>
 
-            <button type="button" class="nav-subitem" id="linkAutoFileBtn" title="Collega un file JSON sul computer per salvare automaticamente anche su disco">
+            <button type="button" class="nav-subitem" id="linkAutoFileBtn" data-i18n-title="nav.autoFileTitle" title="Collega un file JSON sul computer per salvare automaticamente anche su disco">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                 <polyline points="17 21 17 13 7 13 7 21"></polyline>
                 <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
-              <span id="linkAutoFileText">Salvataggio su file (.json)</span>
+              <span id="linkAutoFileText" data-i18n="nav.autoFile">Salvataggio su file (.json)</span>
             </button>
           </div>
           <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
         </div>
 
-        <button type="button" class="nav-item" id="openSettingsBtn" title="Impostazioni datori, valuta, tasse e pannelli">
+        <button type="button" class="nav-item" id="openSettingsBtn" data-i18n-title="nav.settingsTitle" title="Impostazioni datori, valuta, tasse e pannelli">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span>Impostazioni</span>
+          <span data-i18n="nav.settings">Impostazioni</span>
         </button>
       </nav>
 
@@ -267,26 +263,20 @@
       <!-- Page Header + Global Filter Bar -->
       <div class="page-top">
         <div class="page-heading-row">
-          <div class="page-heading-left">
-            <h2 class="page-title" id="pageTitle">Home</h2>
-            <div class="segmented header-section-toggle" id="headerSectionToggle" role="tablist" aria-label="Main sections">
-              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-section="shifts" id="tabShiftsBtn">Shifts</button>
-              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-section="expenses" id="tabExpensesBtn">Expenses</button>
-            </div>
-          </div>
+          <h2 class="page-title" id="pageTitle">Home</h2>
           <div class="header-user-controls">
             <div class="sync-pill is-synced" id="syncStatusPill" title="Stato sincronizzazione cloud">
               <span class="sync-dot" id="syncStatusDot"></span>
               <span id="syncStatusText">Sincronizzato</span>
             </div>
             <span class="user-email-chip" id="userEmailChip" hidden></span>
-            <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" title="Esci dall'account">
+            <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" data-i18n-title="header.logoutTitle" title="Esci dall'account">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
               </svg>
-              <span>Esci</span>
+              <span data-i18n="header.logout">Esci</span>
             </button>
           </div>
         </div>
@@ -294,28 +284,28 @@
         <div class="filter-bar" id="shiftsFilterBar">
           <div class="period-controls">
             <div class="segmented" role="group" aria-label="Filtro periodo">
-              <button type="button" class="seg-btn" data-period="week">Settimana</button>
-              <button type="button" class="seg-btn active" data-period="month">Mese</button>
-              <button type="button" class="seg-btn" data-period="year">Anno</button>
-              <button type="button" class="seg-btn" data-period="all">Tutto</button>
+              <button type="button" class="seg-btn" data-period="week" data-i18n="period.week">Settimana</button>
+              <button type="button" class="seg-btn active" data-period="month" data-i18n="period.month">Mese</button>
+              <button type="button" class="seg-btn" data-period="year" data-i18n="period.year">Anno</button>
+              <button type="button" class="seg-btn" data-period="all" data-i18n="period.all">Tutto</button>
             </div>
 
             <div class="period-stepper" id="periodStepper">
-              <button type="button" class="btn-step" id="prevPeriodBtn" aria-label="Periodo precedente" title="Periodo precedente">
+              <button type="button" class="btn-step" id="prevPeriodBtn" aria-label="Periodo precedente" data-i18n-title="period.prev" title="Periodo precedente">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
               </button>
               <span class="period-label" id="currentPeriodLabel">Dicembre 2026</span>
-              <button type="button" class="btn-step" id="nextPeriodBtn" aria-label="Periodo successivo" title="Periodo successivo">
+              <button type="button" class="btn-step" id="nextPeriodBtn" aria-label="Periodo successivo" data-i18n-title="period.next" title="Periodo successivo">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </button>
-              <button type="button" class="btn-today" id="todayPeriodBtn" title="Torna al periodo corrente">Oggi</button>
+              <button type="button" class="btn-today" id="todayPeriodBtn" data-i18n="period.today" data-i18n-title="period.todayTitle" title="Torna al periodo corrente">Oggi</button>
             </div>
           </div>
 
           <div class="employer-filter-wrap">
-            <label for="employerFilter" class="filter-label">Luogo di lavoro</label>
+            <label for="employerFilter" class="filter-label" data-i18n="filter.workplace">Luogo di lavoro</label>
             <select id="employerFilter" class="select-input compact">
-              <option value="all">Tutti i datori</option>
+              <option value="all" data-i18n="filter.allEmployers">Tutti i datori</option>
             </select>
           </div>
         </div>
@@ -328,8 +318,8 @@
           <span id="migrationText">Trovati turni salvati in locale su questo dispositivo.</span>
         </div>
         <div class="migration-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="migrateCloudBtn">Importa nel cloud</button>
-          <button type="button" class="btn btn-outline btn-sm" id="dismissMigrationBtn">Inizia da zero</button>
+          <button type="button" class="btn btn-primary btn-sm" id="migrateCloudBtn" data-i18n="migration.import">Importa nel cloud</button>
+          <button type="button" class="btn btn-outline btn-sm" id="dismissMigrationBtn" data-i18n="migration.dismiss">Inizia da zero</button>
         </div>
       </div>
 
@@ -350,30 +340,30 @@
                 <input type="hidden" id="editingShiftId" value="" />
 
                 <div class="form-group">
-                  <label for="shiftEmployer" class="field-label">Luogo di lavoro</label>
+                  <label for="shiftEmployer" class="field-label" data-i18n="shiftForm.workplace">Luogo di lavoro</label>
                   <div class="input-with-addon">
                     <select id="shiftEmployer" class="select-input" required></select>
-                    <button type="button" class="btn-addon" id="quickAddEmployerBtn" title="Aggiungi un nuovo datore di lavoro" aria-label="Aggiungi datore di lavoro">+</button>
+                    <button type="button" class="btn-addon" id="quickAddEmployerBtn" data-i18n-title="shiftForm.addWorkplaceTitle" title="Aggiungi un nuovo datore di lavoro" aria-label="Aggiungi datore di lavoro">+</button>
                   </div>
                 </div>
 
                 <div class="form-group">
-                  <label for="shiftDate" class="field-label">Data turno</label>
+                  <label for="shiftDate" class="field-label" data-i18n="shiftForm.date">Data turno</label>
                   <input type="date" id="shiftDate" class="text-input" required />
                 </div>
 
                 <div class="form-group" id="shiftPresetsGroup">
-                  <span class="field-label">Turni pre-settati</span>
+                  <span class="field-label" data-i18n="shiftForm.presets">Turni pre-settati</span>
                   <div class="presets-row" id="shiftPresetsContainer"></div>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="shiftStart" class="field-label">Inizio</label>
+                    <label for="shiftStart" class="field-label" data-i18n="shiftForm.start">Inizio</label>
                     <input type="time" id="shiftStart" class="text-input" value="00:00" required />
                   </div>
                   <div class="form-group">
-                    <label for="shiftEnd" class="field-label">Fine</label>
+                    <label for="shiftEnd" class="field-label" data-i18n="shiftForm.end">Fine</label>
                     <input type="time" id="shiftEnd" class="text-input" value="00:00" required />
                   </div>
                 </div>
@@ -382,7 +372,7 @@
                 <div class="live-summary-row" id="liveSummaryRow" aria-live="polite">
                   <div class="summary-cell summary-hours">
                     <span class="summary-val" id="liveDurationBadge">0,00 h</span>
-                    <span class="overnight-badge" id="overnightBadge" hidden>+1g</span>
+                    <span class="overnight-badge" id="overnightBadge" hidden data-i18n="shiftForm.overnight">+1g</span>
                   </div>
                   <div class="summary-cell">
                     <span class="summary-val" id="previewGross">0,00 DKK</span>
@@ -395,15 +385,15 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="shiftNotes" class="field-label">Note sul turno</label>
-                  <textarea id="shiftNotes" class="textarea-input" rows="2" placeholder="Es. servizio serale, inventario, sostituzione..."></textarea>
+                  <label for="shiftNotes" class="field-label" data-i18n="shiftForm.notes">Note sul turno</label>
+                  <textarea id="shiftNotes" class="textarea-input" rows="2" placeholder="Es. servizio serale, inventario, sostituzione..." data-i18n-placeholder="shiftForm.notesPlaceholder"></textarea>
                 </div>
 
                 <p class="form-error" id="formErrorMsg" role="alert" hidden></p>
 
                 <div class="form-actions">
                   <button type="submit" class="btn btn-primary btn-block" id="submitShiftBtn">Registra turno</button>
-                  <button type="button" class="btn btn-ghost btn-block" id="cancelEditBtn" hidden>Annulla modifica</button>
+                  <button type="button" class="btn btn-ghost btn-block" id="cancelEditBtn" hidden data-i18n="shiftForm.cancelEdit">Annulla modifica</button>
                 </div>
               </form>
             </section>
@@ -414,7 +404,7 @@
             <section class="card log-card" aria-labelledby="logTitle">
               <div class="log-header">
                 <div class="log-title-group">
-                  <h3 class="card-title" id="logTitle">Registro turni</h3>
+                  <h3 class="card-title" id="logTitle" data-i18n="shiftsLog.title">Registro turni</h3>
                   <span class="count-pill" id="shiftCountBadge">0 turni</span>
                 </div>
 
@@ -424,7 +414,7 @@
                       <circle cx="11" cy="11" r="8"></circle>
                       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="searchInput" class="text-input compact search-input" placeholder="Cerca note, luogo o data..." aria-label="Cerca nei turni" />
+                    <input type="search" id="searchInput" class="text-input compact search-input" placeholder="Cerca note, luogo o data..." data-i18n-placeholder="shiftsLog.searchPlaceholder" aria-label="Cerca nei turni" />
                   </div>
                 </div>
               </div>
@@ -432,10 +422,10 @@
               <!-- Sample Banner -->
               <div class="sample-banner" id="sampleBanner" hidden>
                 <div class="sample-banner-text">
-                  <span class="sample-pill-badge">Esempio</span>
+                  <span class="sample-pill-badge" data-i18n="shiftsLog.sampleBadge">Esempio</span>
                   <span id="sampleBannerCountText">Sono presenti 3 turni di esempio per testare i calcoli.</span>
                 </div>
-                <button type="button" class="btn btn-danger-soft btn-sm" id="clearSamplesBtn">Elimina tutti i turni di esempio</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" id="clearSamplesBtn" data-i18n="shiftsLog.clearSamples">Elimina tutti i turni di esempio</button>
               </div>
 
               <div class="table-scroll">
@@ -443,23 +433,23 @@
                   <thead>
                     <tr>
                       <th>
-                        <button type="button" class="sort-btn" data-sort="date">Data <span class="sort-ind" aria-hidden="true"></span></button>
+                        <button type="button" class="sort-btn" data-sort="date"><span data-i18n="table.date">Data</span> <span class="sort-ind" aria-hidden="true"></span></button>
                       </th>
                       <th>
-                        <button type="button" class="sort-btn" data-sort="employer">Luogo <span class="sort-ind" aria-hidden="true"></span></button>
+                        <button type="button" class="sort-btn" data-sort="employer"><span data-i18n="table.workplace">Luogo</span> <span class="sort-ind" aria-hidden="true"></span></button>
                       </th>
-                      <th>Orario</th>
+                      <th data-i18n="table.time">Orario</th>
                       <th class="num-col">
-                        <button type="button" class="sort-btn num" data-sort="hours">Ore <span class="sort-ind" aria-hidden="true"></span></button>
-                      </th>
-                      <th class="num-col">
-                        <button type="button" class="sort-btn num" data-sort="gross">Lordo <span class="sort-ind" aria-hidden="true"></span></button>
+                        <button type="button" class="sort-btn num" data-sort="hours"><span data-i18n="table.hours">Ore</span> <span class="sort-ind" aria-hidden="true"></span></button>
                       </th>
                       <th class="num-col">
-                        <button type="button" class="sort-btn num" data-sort="net">Netto <span class="sort-ind" aria-hidden="true"></span></button>
+                        <button type="button" class="sort-btn num" data-sort="gross"><span data-i18n="table.gross">Lordo</span> <span class="sort-ind" aria-hidden="true"></span></button>
                       </th>
-                      <th>Note</th>
-                      <th class="actions-col">Azioni</th>
+                      <th class="num-col">
+                        <button type="button" class="sort-btn num" data-sort="net"><span data-i18n="table.net">Netto</span> <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th data-i18n="table.notes">Note</th>
+                      <th class="actions-col" data-i18n="table.actions">Azioni</th>
                     </tr>
                   </thead>
                   <tbody id="shiftsTableBody"></tbody>
@@ -468,7 +458,7 @@
               </div>
 
               <div class="empty-log" id="emptyLogState" hidden>
-                <p class="empty-log-title">Nessun turno trovato</p>
+                <p class="empty-log-title" data-i18n="shiftsLog.empty">Nessun turno trovato</p>
               </div>
             </section>
           </div>
@@ -482,7 +472,7 @@
           <section class="kpi-grid" id="kpiGrid" aria-label="Indicatori principali">
             <article class="card kpi-card dash-panel" data-panel="kpiHours">
               <div class="kpi-top">
-                <span class="kpi-label">Ore totali lavorate</span>
+                <span class="kpi-label" data-i18n="kpi.totalHours">Ore totali lavorate</span>
                 <div class="panel-top-right">
                   <span class="kpi-badge" id="kpiShiftCountBadge">0 turni</span>
                   <button type="button" class="btn-eye" data-hide-panel="kpiHours" title="Nascondi pannello Ore totali" aria-label="Nascondi pannello Ore totali">
@@ -496,7 +486,7 @@
 
             <article class="card kpi-card dash-panel" data-panel="kpiGross">
               <div class="kpi-top">
-                <span class="kpi-label">Guadagno lordo</span>
+                <span class="kpi-label" data-i18n="kpi.grossPay">Guadagno lordo</span>
                 <div class="panel-top-right">
                   <span class="kpi-dot kpi-dot-blue"></span>
                   <button type="button" class="btn-eye" data-hide-panel="kpiGross" title="Nascondi pannello Guadagno lordo" aria-label="Nascondi pannello Guadagno lordo">
@@ -526,7 +516,7 @@
 
             <article class="card kpi-card dash-panel" data-panel="kpiRate">
               <div class="kpi-top">
-                <span class="kpi-label">Tariffa media oraria</span>
+                <span class="kpi-label" data-i18n="kpi.avgRate">Tariffa media oraria</span>
                 <div class="panel-top-right">
                   <span class="kpi-dot kpi-dot-purple"></span>
                   <button type="button" class="btn-eye" data-hide-panel="kpiRate" title="Nascondi pannello Tariffa media" aria-label="Nascondi pannello Tariffa media">
@@ -544,15 +534,15 @@
           <section class="card goal-card dash-panel" data-panel="goal" aria-labelledby="goalTitle">
             <div class="goal-header">
               <div class="goal-title-group">
-                <h3 class="card-title" id="goalTitle">Obiettivo mensile</h3>
+                <h3 class="card-title" id="goalTitle" data-i18n="goal.title">Obiettivo mensile</h3>
                 <span class="goal-month-pill" id="goalMonthLabel">Dicembre 2026</span>
               </div>
               <div class="goal-controls">
                 <div class="segmented segmented-sm" role="group" aria-label="Tipo obiettivo mensile">
-                  <button type="button" class="seg-btn active" data-goal-type="net">Netto (DKK)</button>
-                  <button type="button" class="seg-btn" data-goal-type="hours">Ore (h)</button>
+                  <button type="button" class="seg-btn active" data-goal-type="net" data-i18n="goal.netBtn">Netto (DKK)</button>
+                  <button type="button" class="seg-btn" data-goal-type="hours" data-i18n="goal.hoursBtn">Ore (h)</button>
                 </div>
-                <button type="button" class="btn btn-outline btn-sm" id="editGoalBtn">Modifica obiettivo</button>
+                <button type="button" class="btn btn-outline btn-sm" id="editGoalBtn" data-i18n="goal.editBtn">Modifica obiettivo</button>
                 <button type="button" class="btn-eye" data-hide-panel="goal" title="Nascondi pannello Obiettivo mensile" aria-label="Nascondi pannello Obiettivo mensile">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 </button>
@@ -584,13 +574,13 @@
             <article class="card chart-card chart-card-trend dash-panel" data-panel="trendChart">
               <div class="chart-header">
                 <div>
-                  <h3 class="card-title">Andamento guadagni e ore</h3>
+                  <h3 class="card-title" data-i18n="charts.trendTitle">Andamento guadagni e ore</h3>
                 </div>
                 <div class="panel-top-right">
                   <div class="segmented segmented-sm" role="group" aria-label="Granularità andamento">
-                    <button type="button" class="seg-btn" data-granularity="day">Giorni</button>
-                    <button type="button" class="seg-btn active" data-granularity="week">Settimane</button>
-                    <button type="button" class="seg-btn" data-granularity="month">Mesi</button>
+                    <button type="button" class="seg-btn" data-granularity="day" data-i18n="granularity.days">Giorni</button>
+                    <button type="button" class="seg-btn active" data-granularity="week" data-i18n="granularity.weeks">Settimane</button>
+                    <button type="button" class="seg-btn" data-granularity="month" data-i18n="granularity.months">Mesi</button>
                   </div>
                   <button type="button" class="btn-eye" data-hide-panel="trendChart" title="Nascondi grafico Andamento" aria-label="Nascondi grafico Andamento">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -599,15 +589,15 @@
               </div>
 
               <div class="chart-legend" aria-hidden="true">
-                <span class="legend-item"><span class="swatch swatch-gross"></span>Lordo</span>
-                <span class="legend-item"><span class="swatch swatch-net"></span>Netto stimato</span>
-                <span class="legend-item"><span class="swatch swatch-hours"></span>Ore lavorate</span>
+                <span class="legend-item"><span class="swatch swatch-gross"></span><span data-i18n="charts.gross">Lordo</span></span>
+                <span class="legend-item"><span class="swatch swatch-net"></span><span data-i18n="charts.net">Netto stimato</span></span>
+                <span class="legend-item"><span class="swatch swatch-hours"></span><span data-i18n="charts.hours">Ore lavorate</span></span>
               </div>
 
               <div class="canvas-wrap canvas-wrap-trend">
                 <canvas id="trendChart"></canvas>
                 <div class="chart-tooltip" id="trendTooltip" hidden></div>
-                <div class="chart-empty" id="trendEmptyState" hidden>Nessun turno nel periodo selezionato</div>
+                <div class="chart-empty" id="trendEmptyState" hidden data-i18n="charts.emptyShifts">Nessun turno nel periodo selezionato</div>
               </div>
             </article>
 
@@ -615,13 +605,13 @@
             <article class="card chart-card chart-card-shifts dash-panel" data-panel="employerShiftsChart">
               <div class="chart-header">
                 <div>
-                  <h3 class="card-title">Turni per posto di lavoro</h3>
+                  <h3 class="card-title" data-i18n="charts.shiftsByEmpTitle">Turni per posto di lavoro</h3>
                 </div>
                 <div class="panel-top-right">
                   <div class="segmented segmented-sm" role="group" aria-label="Granularità turni per posto">
-                    <button type="button" class="seg-btn" data-shifts-granularity="day">Giorni</button>
-                    <button type="button" class="seg-btn active" data-shifts-granularity="week">Settimane</button>
-                    <button type="button" class="seg-btn" data-shifts-granularity="month">Mesi</button>
+                    <button type="button" class="seg-btn" data-shifts-granularity="day" data-i18n="granularity.days">Giorni</button>
+                    <button type="button" class="seg-btn active" data-shifts-granularity="week" data-i18n="granularity.weeks">Settimane</button>
+                    <button type="button" class="seg-btn" data-shifts-granularity="month" data-i18n="granularity.months">Mesi</button>
                   </div>
                   <button type="button" class="btn-eye" data-hide-panel="employerShiftsChart" title="Nascondi grafico Turni per posto" aria-label="Nascondi grafico Turni per posto">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -642,7 +632,7 @@
             <article class="card chart-card chart-card-donuts dash-panel" data-panel="employerDonuts">
               <div class="chart-header">
                 <div>
-                  <h3 class="card-title">Divisione per posto di lavoro</h3>
+                  <h3 class="card-title" data-i18n="charts.splitTitle">Divisione per posto di lavoro</h3>
                 </div>
                 <button type="button" class="btn-eye" data-hide-panel="employerDonuts" title="Nascondi grafici Divisione" aria-label="Nascondi grafici Divisione">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -651,19 +641,19 @@
 
               <div class="donuts-split">
                 <div class="donut-panel">
-                  <h4 class="donut-title">Per ore lavorate</h4>
+                  <h4 class="donut-title" data-i18n="charts.byHours">Per ore lavorate</h4>
                   <div class="canvas-wrap canvas-wrap-donut">
                     <canvas id="employerHoursDonut"></canvas>
                     <div class="donut-center" id="employerHoursCenter">
                       <span class="donut-center-val">0 h</span>
-                      <span class="donut-center-lbl">Totale ore</span>
+                      <span class="donut-center-lbl" data-i18n="charts.totalHoursLbl">Totale ore</span>
                     </div>
                   </div>
                   <ul class="donut-legend" id="employerHoursLegend"></ul>
                 </div>
 
                 <div class="donut-panel">
-                  <h4 class="donut-title">Per <span class="currency-unit">DKK</span> (lordo)</h4>
+                  <h4 class="donut-title"><span data-i18n="charts.byCurrencyPrefix">Per</span> <span class="currency-unit">DKK</span> (<span data-i18n="charts.grossLower">lordo</span>)</h4>
                   <div class="canvas-wrap canvas-wrap-donut">
                     <canvas id="employerPayDonut"></canvas>
                     <div class="donut-center" id="employerPayCenter">
@@ -680,7 +670,7 @@
 
           <!-- Hidden Panels Dock (bottom of Dashboard) -->
           <div class="hidden-panels-dock" id="hiddenPanelsDock" hidden aria-label="Pannelli nascosti">
-            <span class="dock-label">Pannelli nascosti (clicca per ripristinare):</span>
+            <span class="dock-label" data-i18n="dock.label">Pannelli nascosti (clicca per ripristinare):</span>
             <div class="dock-chips" id="hiddenPanelsChips"></div>
           </div>
         </div>
@@ -688,141 +678,139 @@
 
       <!-- VIEW 3: EXPENSES -->
       <section class="view-section" id="expensesView" hidden aria-label="Expenses tracker">
-        <!-- Month Selector & Add Expense Action -->
-        <div class="expenses-top-bar">
-          <div class="period-stepper" id="expenseMonthStepper">
-            <button type="button" class="btn-step" id="prevExpenseMonthBtn" aria-label="Previous month" title="Previous month">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </button>
-            <span class="period-label" id="currentExpenseMonthLabel">Dicembre 2026</span>
-            <button type="button" class="btn-step" id="nextExpenseMonthBtn" aria-label="Next month" title="Next month">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            <button type="button" class="btn-today" id="todayExpenseMonthBtn" title="Jump to current month">Today</button>
+        <div class="expenses-stack">
+          <!-- Month Selector & Add Expense Action -->
+          <div class="expenses-top-bar">
+            <div class="period-stepper" id="expenseMonthStepper">
+              <button type="button" class="btn-step" id="prevExpenseMonthBtn" aria-label="Previous month" title="Previous month">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <span class="period-label" id="currentExpenseMonthLabel">Dicembre 2026</span>
+              <button type="button" class="btn-step" id="nextExpenseMonthBtn" aria-label="Next month" title="Next month">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+              <button type="button" class="btn-today" id="todayExpenseMonthBtn" data-i18n="period.today" data-i18n-title="period.todayTitle" title="Torna al mese corrente">Oggi</button>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="addExpenseBtn" data-i18n="expenses.addBtn">+ Aggiungi spesa</button>
           </div>
 
-          <button type="button" class="btn btn-primary" id="addExpenseBtn">+ Add Expense</button>
-        </div>
-
-        <!-- Compact Summary Strip -->
-        <section class="kpi-grid expenses-summary-grid" aria-label="Monthly expenses summary">
-          <article class="card kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Total Monthly Expenses</span>
-              <span class="kpi-badge" id="expKpiCountBadge">0 expenses</span>
-            </div>
-            <div class="kpi-value" id="expKpiTotal">0,00 DKK</div>
-            <div class="eur-sub kpi-eur" id="expKpiTotalEur">≈ 0,00 €</div>
-            <div class="kpi-sub" id="expKpiTotalSub">Selected month spending</div>
-          </article>
-
-          <article class="card kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Monthly Net Income</span>
-            </div>
-            <div class="kpi-value accent-green" id="expKpiNetIncome">0,00 DKK</div>
-            <div class="eur-sub kpi-eur" id="expKpiNetIncomeEur">≈ 0,00 €</div>
-            <div class="kpi-sub" id="expKpiNetIncomeSub">From 0 shifts</div>
-          </article>
-
-          <article class="card kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">% of Net Income Spent</span>
-            </div>
-            <div class="kpi-value" id="expKpiPctSpent">N/A</div>
-            <div class="exp-pct-mini-bar" aria-hidden="true">
-              <div class="exp-pct-mini-fill" id="expPctBarFill" style="width: 0%;"></div>
-            </div>
-            <div class="kpi-sub" id="expKpiPctSpentSub">Share of monthly net pay</div>
-          </article>
-
-          <article class="card kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Remaining Balance</span>
-            </div>
-            <div class="kpi-value" id="expKpiRemaining">0,00 DKK</div>
-            <div class="eur-sub kpi-eur" id="expKpiRemainingEur">≈ 0,00 €</div>
-            <div class="kpi-sub" id="expKpiRemainingSub">Net income minus expenses</div>
-          </article>
-        </section>
-
-        <!-- Charts Row: Category Breakdown Doughnut + Time-Based Column Chart -->
-        <section class="expenses-charts-grid" id="expensesChartsGrid" aria-label="Expenses analytics charts">
-          <article class="card chart-card">
-            <div class="chart-header">
-              <div>
-                <h3 class="card-title">Category Breakdown</h3>
+          <!-- Compact Summary Strip -->
+          <section class="kpi-grid expenses-summary-grid" aria-label="Riepilogo spese mensili">
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="expenses.totalMonthly">Spese mensili totali</span>
+                <span class="kpi-badge" id="expKpiCountBadge">0 spese</span>
               </div>
-            </div>
-            <div class="donut-panel">
-              <div class="canvas-wrap canvas-wrap-donut">
-                <canvas id="expenseCategoryDonut"></canvas>
-                <div class="donut-center" id="expenseCategoryCenter">
-                  <span class="donut-center-val">0 DKK</span>
-                  <span class="donut-center-lbl">≈ 0 €</span>
+              <div class="kpi-value" id="expKpiTotal">0,00 DKK</div>
+              <div class="eur-sub kpi-eur" id="expKpiTotalEur">≈ 0,00 €</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="expenses.monthlyNetIncome">Netto mensile</span>
+              </div>
+              <div class="kpi-value accent-green" id="expKpiNetIncome">0,00 DKK</div>
+              <div class="eur-sub kpi-eur" id="expKpiNetIncomeEur">≈ 0,00 €</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="expenses.pctSpent">% del netto speso</span>
+              </div>
+              <div class="kpi-value" id="expKpiPctSpent">N/A</div>
+              <div class="exp-pct-mini-bar" aria-hidden="true">
+                <div class="exp-pct-mini-fill" id="expPctBarFill" style="width: 0%;"></div>
+              </div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="expenses.remaining">Saldo rimanente</span>
+              </div>
+              <div class="kpi-value" id="expKpiRemaining">0,00 DKK</div>
+              <div class="eur-sub kpi-eur" id="expKpiRemainingEur">≈ 0,00 €</div>
+            </article>
+          </section>
+
+          <!-- Charts Row: Category Breakdown Doughnut + Time-Based Column Chart -->
+          <section class="expenses-charts-grid" id="expensesChartsGrid" aria-label="Grafici spese">
+            <article class="card chart-card">
+              <div class="chart-header">
+                <div>
+                  <h3 class="card-title" data-i18n="expenses.categoryBreakdown">Ripartizione per categoria</h3>
                 </div>
               </div>
-              <ul class="donut-legend" id="expenseCategoryLegend"></ul>
-            </div>
-            <div class="chart-tooltip" id="expenseDonutTooltip" hidden></div>
-          </article>
-
-          <article class="card chart-card">
-            <div class="chart-header">
-              <div>
-                <h3 class="card-title">Expenses Over Time</h3>
+              <div class="donut-panel">
+                <div class="canvas-wrap canvas-wrap-donut">
+                  <canvas id="expenseCategoryDonut"></canvas>
+                  <div class="donut-center" id="expenseCategoryCenter">
+                    <span class="donut-center-val">0 DKK</span>
+                    <span class="donut-center-lbl">≈ 0 €</span>
+                  </div>
+                </div>
+                <ul class="donut-legend" id="expenseCategoryLegend"></ul>
               </div>
-              <div class="segmented compact" role="group" aria-label="Expenses chart granularity">
-                <button type="button" class="seg-btn active" data-expense-granularity="day">Day</button>
-                <button type="button" class="seg-btn" data-expense-granularity="week">Week</button>
-                <button type="button" class="seg-btn" data-expense-granularity="month">Month</button>
+              <div class="chart-tooltip" id="expenseDonutTooltip" hidden></div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="chart-header">
+                <div>
+                  <h3 class="card-title" data-i18n="expenses.overTime">Andamento spese</h3>
+                </div>
+                <div class="segmented compact" role="group" aria-label="Granularità spese">
+                  <button type="button" class="seg-btn active" data-expense-granularity="day" data-i18n="granularity.day">Giorno</button>
+                  <button type="button" class="seg-btn" data-expense-granularity="week" data-i18n="granularity.week">Settimana</button>
+                  <button type="button" class="seg-btn" data-expense-granularity="month" data-i18n="granularity.month">Mese</button>
+                </div>
+              </div>
+              <div class="canvas-wrap canvas-wrap-expenses-time">
+                <canvas id="expenseTimeChart"></canvas>
+                <div class="chart-tooltip" id="expenseTimeTooltip" hidden></div>
+                <div class="chart-empty" id="expenseTimeEmptyState" hidden data-i18n="expenses.noDataChart">Nessuna spesa da mostrare.</div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Monthly Expenses List with Category Filter -->
+          <section class="card log-card" aria-labelledby="expensesListHeading">
+            <div class="log-header">
+              <div class="log-title-group">
+                <h3 class="card-title" id="expensesListHeading" data-i18n="expenses.listTitle">Spese del mese</h3>
+                <span class="count-pill" id="expenseCountBadge">0</span>
+              </div>
+
+              <div class="employer-filter-wrap">
+                <label for="expenseCategoryFilter" class="filter-label" data-i18n="expenses.category">Categoria</label>
+                <select id="expenseCategoryFilter" class="select-input compact">
+                  <option value="all" data-i18n="expenses.allCategories">Tutte le categorie</option>
+                </select>
               </div>
             </div>
-            <div class="canvas-wrap">
-              <canvas id="expenseTimeChart"></canvas>
-              <div class="chart-tooltip" id="expenseTimeTooltip" hidden></div>
-              <div class="chart-empty" id="expenseTimeEmptyState" hidden>No expenses to display.</div>
+
+            <div class="table-scroll">
+              <table class="shifts-table expenses-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="expenses.colTitle">Titolo</th>
+                    <th data-i18n="table.date">Data</th>
+                    <th data-i18n="expenses.colCategory">Categoria</th>
+                    <th class="num-col"><span data-i18n="expenses.colAmount">Importo</span> (<span class="currency-unit">DKK</span>)</th>
+                    <th class="num-col" data-i18n="expenses.colPctNet">% Netto mensile</th>
+                    <th class="actions-col" data-i18n="table.actions">Azioni</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody"></tbody>
+                <tfoot id="expensesTableFoot"></tfoot>
+              </table>
             </div>
-          </article>
-        </section>
 
-        <!-- Monthly Expenses List with Category Filter -->
-        <section class="card log-card" aria-labelledby="expensesListHeading">
-          <div class="log-header">
-            <div class="log-title-row">
-              <h3 class="card-title" id="expensesListHeading">Monthly Expenses</h3>
-              <span class="count-badge" id="expenseCountBadge">0</span>
+            <div class="empty-log" id="emptyExpensesState" hidden>
+              <p class="empty-log-title" data-i18n="expenses.emptyList">Nessuna spesa registrata per questo periodo.</p>
             </div>
-
-            <div class="employer-filter-wrap">
-              <label for="expenseCategoryFilter" class="filter-label">Category</label>
-              <select id="expenseCategoryFilter" class="select-input compact">
-                <option value="all">All Categories</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table class="shifts-table expenses-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Date</th>
-                  <th>Category</th>
-                  <th class="num-col">Amount (<span class="currency-unit">DKK</span>)</th>
-                  <th class="num-col">% of Monthly Net Income</th>
-                  <th class="actions-col">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="expensesTableBody"></tbody>
-              <tfoot id="expensesTableFoot"></tfoot>
-            </table>
-          </div>
-
-          <div class="empty-log" id="emptyExpensesState" hidden>
-            <p class="empty-log-title">No expenses logged for this period.</p>
-          </div>
-        </section>
+          </section>
+        </div>
       </section>
     </main>
   </div>
@@ -832,7 +820,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title" id="settingsModalTitle">Impostazioni</h2>
+          <h2 class="modal-title" id="settingsModalTitle" data-i18n="settings.title">Impostazioni</h2>
         </div>
         <button type="button" class="btn-close" id="closeSettingsBtn" aria-label="Chiudi impostazioni">&times;</button>
       </div>
@@ -840,82 +828,90 @@
       <div class="modal-body">
         <!-- General Parameters -->
         <section class="settings-section">
-          <h3 class="settings-heading">Parametri generali e obiettivo</h3>
+          <h3 class="settings-heading" data-i18n="settings.generalHeading">Parametri generali e obiettivo</h3>
           <div class="settings-grid-2">
             <div class="form-group">
-              <label for="settingCurrency" class="field-label">Valuta principale</label>
+              <label for="settingLanguage" class="field-label" data-i18n="settings.language">Lingua</label>
+              <select id="settingLanguage" class="select-input">
+                <option value="it">Italiano</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="settingCurrency" class="field-label" data-i18n="settings.currency">Valuta principale</label>
               <input type="text" id="settingCurrency" class="text-input" maxlength="6" value="DKK" />
             </div>
             <div class="form-group">
-              <label for="settingTaxRate" class="field-label">Trattenute / Tasse stimate (%)</label>
+              <label for="settingTaxRate" class="field-label" data-i18n="settings.taxRate">Trattenute / Tasse stimate (%)</label>
               <input type="number" id="settingTaxRate" class="text-input" min="0" max="80" step="0.5" value="38" />
             </div>
             <div class="form-group">
-              <label for="settingGoalNet" class="field-label">Obiettivo mensile netto (<span class="currency-unit">DKK</span>)</label>
+              <label for="settingGoalNet" class="field-label"><span data-i18n="settings.goalNet">Obiettivo mensile netto</span> (<span class="currency-unit">DKK</span>)</label>
               <input type="number" id="settingGoalNet" class="text-input" min="0" step="100" value="12000" />
             </div>
             <div class="form-group">
-              <label for="settingGoalHours" class="field-label">Obiettivo mensile ore (h)</label>
+              <label for="settingGoalHours" class="field-label" data-i18n="settings.goalHours">Obiettivo mensile ore (h)</label>
               <input type="number" id="settingGoalHours" class="text-input" min="0" step="1" value="120" />
             </div>
           </div>
-          <p class="field-hint">Tasso di conversione EUR predefinito: 1 EUR = 7,47 DKK.</p>
+          <p class="field-hint" data-i18n="settings.eurHint">Tasso di conversione EUR predefinito: 1 EUR = 7,47 DKK.</p>
 
           <div class="settings-save-row">
-            <button type="button" class="btn btn-primary btn-sm" id="saveGeneralSettingsBtn">Salva parametri</button>
+            <button type="button" class="btn btn-primary btn-sm" id="saveGeneralSettingsBtn" data-i18n="settings.saveParams">Salva parametri</button>
           </div>
         </section>
 
         <!-- Dashboard Panel Visibility -->
         <section class="settings-section">
-          <h3 class="settings-heading">Pannelli visibili nella Dashboard</h3>
+          <h3 class="settings-heading" data-i18n="settings.panelsHeading">Pannelli visibili nella Dashboard</h3>
           <div class="panel-toggles-grid" id="settingsPanelsList"></div>
         </section>
 
         <!-- Shift Presets Management -->
         <section class="settings-section">
-          <h3 class="settings-heading">Turni pre-settati (orari rapidi)</h3>
+          <h3 class="settings-heading" data-i18n="settings.presetsHeading">Turni pre-settati (orari rapidi)</h3>
           <div class="presets-settings-list" id="settingsPresetsList"></div>
 
           <form id="addPresetSettingsForm" class="add-preset-row">
-            <input type="text" id="newPresetLabel" class="text-input compact" placeholder="Etichetta (es. 17-23)" maxlength="20" />
+            <input type="text" id="newPresetLabel" class="text-input compact" placeholder="Etichetta (es. 17-23)" data-i18n-placeholder="settings.presetLabelPlaceholder" maxlength="20" />
             <input type="time" id="newPresetStart" class="text-input compact" value="17:00" required />
             <input type="time" id="newPresetEnd" class="text-input compact" value="23:00" required />
-            <button type="submit" class="btn btn-outline btn-sm">Aggiungi</button>
+            <button type="submit" class="btn btn-outline btn-sm" data-i18n="common.add">Aggiungi</button>
           </form>
         </section>
 
         <!-- Employers Management -->
         <section class="settings-section">
-          <h3 class="settings-heading">Luoghi di lavoro e tariffe base</h3>
+          <h3 class="settings-heading" data-i18n="settings.employersHeading">Luoghi di lavoro e tariffe base</h3>
           <div class="employers-list" id="settingsEmployersList"></div>
 
           <form id="addEmployerSettingsForm" class="add-employer-row">
-            <input type="text" id="newEmployerName" class="text-input" placeholder="Nuovo datore (es. Café)" required maxlength="36" />
-            <input type="number" id="newEmployerRate" class="text-input rate-input" placeholder="Tariffa/h" min="1" step="0.5" required />
+            <input type="text" id="newEmployerName" class="text-input" placeholder="Nuovo datore (es. Café)" data-i18n-placeholder="settings.newEmployerPlaceholder" required maxlength="36" />
+            <input type="number" id="newEmployerRate" class="text-input rate-input" placeholder="Tariffa/h" data-i18n-placeholder="settings.ratePlaceholder" min="1" step="0.5" required />
             <input type="color" id="newEmployerColor" class="color-input" value="#0D9488" title="Colore etichetta" />
-            <button type="submit" class="btn btn-outline btn-sm">Aggiungi</button>
+            <button type="submit" class="btn btn-outline btn-sm" data-i18n="common.add">Aggiungi</button>
           </form>
         </section>
 
         <!-- Expense Categories Management -->
         <section class="settings-section">
-          <h3 class="settings-heading">Categorie spese</h3>
+          <h3 class="settings-heading" data-i18n="settings.categoriesHeading">Categorie spese</h3>
           <div class="employers-list" id="settingsCategoriesList"></div>
 
           <form id="addCategorySettingsForm" class="add-category-row">
-            <input type="text" id="newCategoryName" class="text-input" placeholder="Nuova categoria (es. Palestra)" required maxlength="30" />
+            <input type="text" id="newCategoryName" class="text-input" placeholder="Nuova categoria (es. Scarpe)" data-i18n-placeholder="settings.newCategoryPlaceholder" required maxlength="30" />
+            <input type="text" id="newCategoryTranslation" class="text-input" placeholder="Traduzione EN (auto)" data-i18n-placeholder="common.translationAuto" maxlength="30" />
             <input type="color" id="newCategoryColor" class="color-input" value="#EC4899" title="Colore categoria" />
-            <button type="submit" class="btn btn-outline btn-sm">Aggiungi</button>
+            <button type="submit" class="btn btn-outline btn-sm" data-i18n="common.add">Aggiungi</button>
           </form>
         </section>
 
         <!-- Data Backup & Reset -->
         <section class="settings-section">
-          <h3 class="settings-heading">Dati e backup locale</h3>
+          <h3 class="settings-heading" data-i18n="settings.dataHeading">Dati e backup locale</h3>
           <div class="data-actions-row">
-            <button type="button" class="btn btn-outline btn-sm" id="settingsRestoreSamplesBtn">Ripristina 3 turni di esempio</button>
-            <button type="button" class="btn btn-danger-soft btn-sm" id="settingsClearAllBtn">Svuota tutti i turni</button>
+            <button type="button" class="btn btn-outline btn-sm" id="settingsRestoreSamplesBtn" data-i18n="settings.restoreSamples">Ripristina 3 turni di esempio</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" id="settingsClearAllBtn" data-i18n="settings.clearAll">Svuota tutti i turni</button>
           </div>
         </section>
       </div>
@@ -926,27 +922,27 @@
   <div class="modal-backdrop" id="quickEmployerModal" hidden role="dialog" aria-modal="true" aria-labelledby="quickEmployerTitle">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
-        <h2 class="modal-title" id="quickEmployerTitle">Nuovo luogo di lavoro</h2>
+        <h2 class="modal-title" id="quickEmployerTitle" data-i18n="quickEmp.title">Nuovo luogo di lavoro</h2>
         <button type="button" class="btn-close" id="closeQuickEmployerBtn" aria-label="Chiudi">&times;</button>
       </div>
       <form id="quickEmployerForm" class="modal-body">
         <div class="form-group">
-          <label for="quickEmpName" class="field-label">Nome datore / locale</label>
-          <input type="text" id="quickEmpName" class="text-input" placeholder="Es. Osteria Nord" required maxlength="36" />
+          <label for="quickEmpName" class="field-label" data-i18n="quickEmp.name">Nome datore / locale</label>
+          <input type="text" id="quickEmpName" class="text-input" placeholder="Es. Osteria Nord" data-i18n-placeholder="quickEmp.namePlaceholder" required maxlength="36" />
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label for="quickEmpRate" class="field-label">Tariffa base (<span class="currency-unit">DKK</span>/ora)</label>
+            <label for="quickEmpRate" class="field-label"><span data-i18n="quickEmp.rate">Tariffa base</span> (<span class="currency-unit">DKK</span>/<span data-i18n="common.hourUnit">ora</span>)</label>
             <input type="number" id="quickEmpRate" class="text-input" min="1" step="0.5" value="140" required />
           </div>
           <div class="form-group">
-            <label for="quickEmpColor" class="field-label">Colore</label>
+            <label for="quickEmpColor" class="field-label" data-i18n="common.color">Colore</label>
             <input type="color" id="quickEmpColor" class="color-input full" value="#7C3AED" />
           </div>
         </div>
         <div class="modal-footer-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="cancelQuickEmployerBtn">Annulla</button>
-          <button type="submit" class="btn btn-primary btn-sm">Salva e seleziona</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelQuickEmployerBtn" data-i18n="common.cancel">Annulla</button>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="quickEmp.saveSelect">Salva e seleziona</button>
         </div>
       </form>
     </div>
@@ -956,48 +952,54 @@
   <div class="modal-backdrop" id="expenseModal" hidden role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
-        <h2 class="modal-title" id="expenseModalTitle">Add Expense</h2>
-        <button type="button" class="btn-close" id="closeExpenseModalBtn" aria-label="Close">&times;</button>
+        <h2 class="modal-title" id="expenseModalTitle">Aggiungi spesa</h2>
+        <button type="button" class="btn-close" id="closeExpenseModalBtn" aria-label="Chiudi">&times;</button>
       </div>
       <form id="expenseForm" class="modal-body" novalidate>
         <input type="hidden" id="editingExpenseId" value="" />
 
         <div class="form-group">
-          <label for="expenseTitle" class="field-label">Title</label>
-          <input type="text" id="expenseTitle" class="text-input" placeholder="e.g. Netto groceries" required maxlength="80" />
+          <label for="expenseTitle" class="field-label" data-i18n="expenses.colTitle">Titolo</label>
+          <input type="text" id="expenseTitle" class="text-input" placeholder="Es. Spesa supermercato" data-i18n-placeholder="expenseModal.titlePlaceholder" required maxlength="80" />
+        </div>
+
+        <div class="form-group">
+          <label for="expenseTitleTranslation" class="field-label" id="expenseTitleTransLabel" data-i18n="common.translationLabel">Traduzione EN (auto se vuoto)</label>
+          <input type="text" id="expenseTitleTranslation" class="text-input" placeholder="Auto (opzionale)" data-i18n-placeholder="common.translationAuto" maxlength="80" />
         </div>
 
         <div class="form-row-2">
           <div class="form-group">
-            <label for="expenseAmount" class="field-label">Amount (<span class="currency-unit">DKK</span>)</label>
+            <label for="expenseAmount" class="field-label"><span data-i18n="expenses.colAmount">Importo</span> (<span class="currency-unit">DKK</span>)</label>
             <input type="number" id="expenseAmount" class="text-input" min="0.01" step="0.01" placeholder="0.00" required />
           </div>
           <div class="form-group">
-            <label for="expenseDate" class="field-label">Date</label>
+            <label for="expenseDate" class="field-label" data-i18n="table.date">Data</label>
             <input type="date" id="expenseDate" class="text-input" required />
           </div>
         </div>
 
         <div class="form-group">
-          <label for="expenseCategory" class="field-label">Category</label>
+          <label for="expenseCategory" class="field-label" data-i18n="expenses.category">Categoria</label>
           <div class="select-with-action">
             <select id="expenseCategory" class="select-input" required></select>
-            <button type="button" class="btn btn-outline btn-sm" id="quickAddCategoryBtn" title="Create new category">+ New</button>
+            <button type="button" class="btn btn-outline btn-sm" id="quickAddCategoryBtn" data-i18n="expenseModal.newCatBtn" title="Crea nuova categoria">+ Nuova</button>
           </div>
         </div>
 
         <div class="quick-cat-inline" id="quickCategoryInlineBox" hidden>
-          <input type="text" id="quickCatName" class="text-input compact" placeholder="New category name" maxlength="30" />
-          <input type="color" id="quickCatColor" class="color-input" value="#EC4899" title="Category color" />
-          <button type="button" class="btn btn-primary btn-sm" id="saveQuickCatBtn">Add</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="cancelQuickCatBtn">Cancel</button>
+          <input type="text" id="quickCatName" class="text-input compact" placeholder="Nome categoria" data-i18n-placeholder="expenseModal.newCatPlaceholder" maxlength="30" />
+          <input type="text" id="quickCatTranslation" class="text-input compact" placeholder="Traduzione (auto)" data-i18n-placeholder="common.translationAuto" maxlength="30" />
+          <input type="color" id="quickCatColor" class="color-input" value="#EC4899" title="Colore" />
+          <button type="button" class="btn btn-primary btn-sm" id="saveQuickCatBtn" data-i18n="common.add">Aggiungi</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelQuickCatBtn" data-i18n="common.cancel">Annulla</button>
         </div>
 
         <div class="form-error" id="expenseFormErrorMsg" hidden></div>
 
         <div class="modal-footer-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="cancelExpenseBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm" id="submitExpenseBtn">Save Expense</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelExpenseBtn" data-i18n="common.cancel">Annulla</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="submitExpenseBtn">Salva spesa</button>
         </div>
       </form>
     </div>

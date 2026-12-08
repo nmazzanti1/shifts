@@ -35,14 +35,14 @@ const IDB_HANDLE_KEY = 'auto_file_handle';
 const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
   const DASHBOARD_PANELS = [
-    { id: 'kpiHours', label: 'Ore totali lavorate', shortLabel: 'Ore totali' },
-    { id: 'kpiGross', label: 'Guadagno lordo', shortLabel: 'Guadagno lordo' },
-    { id: 'kpiNet', label: 'Netto stimato', shortLabel: 'Netto stimato' },
-    { id: 'kpiRate', label: 'Tariffa media oraria', shortLabel: 'Tariffa media' },
-    { id: 'goal', label: 'Obiettivo mensile', shortLabel: 'Obiettivo mensile' },
-    { id: 'trendChart', label: 'Andamento guadagni e ore', shortLabel: 'Andamento' },
-    { id: 'employerShiftsChart', label: 'Turni per posto di lavoro', shortLabel: 'Turni per posto' },
-    { id: 'employerDonuts', label: 'Divisione per posto di lavoro', shortLabel: 'Divisione locali' }
+    { id: 'kpiHours', label: 'Ore totali lavorate', labelEn: 'Total hours worked', shortLabel: 'Ore totali', shortLabelEn: 'Total hours' },
+    { id: 'kpiGross', label: 'Guadagno lordo', labelEn: 'Gross pay', shortLabel: 'Guadagno lordo', shortLabelEn: 'Gross pay' },
+    { id: 'kpiNet', label: 'Netto stimato', labelEn: 'Estimated net', shortLabel: 'Netto stimato', shortLabelEn: 'Estimated net' },
+    { id: 'kpiRate', label: 'Tariffa media oraria', labelEn: 'Average hourly rate', shortLabel: 'Tariffa media', shortLabelEn: 'Avg rate' },
+    { id: 'goal', label: 'Obiettivo mensile', labelEn: 'Monthly goal', shortLabel: 'Obiettivo mensile', shortLabelEn: 'Monthly goal' },
+    { id: 'trendChart', label: 'Andamento guadagni e ore', labelEn: 'Earnings & hours trend', shortLabel: 'Andamento', shortLabelEn: 'Trend' },
+    { id: 'employerShiftsChart', label: 'Turni per posto di lavoro', labelEn: 'Shifts by workplace', shortLabel: 'Turni per posto', shortLabelEn: 'Shifts/place' },
+    { id: 'employerDonuts', label: 'Divisione per posto di lavoro', labelEn: 'Workplace breakdown', shortLabel: 'Divisione locali', shortLabelEn: 'Breakdown' }
   ];
 
   const DEFAULT_VISIBLE_PANELS = {
@@ -68,16 +68,17 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   ];
 
   const DEFAULT_EXPENSE_CATEGORIES = [
-    { id: 'cat_housing', name: 'Housing', color: '#2563EB' },
-    { id: 'cat_groceries', name: 'Groceries', color: '#10B981' },
-    { id: 'cat_transport', name: 'Transport', color: '#F59E0B' },
-    { id: 'cat_dining', name: 'Dining & Coffee', color: '#EC4899' },
-    { id: 'cat_utilities', name: 'Utilities', color: '#8B5CF6' },
-    { id: 'cat_leisure', name: 'Leisure', color: '#06B6D4' },
-    { id: 'cat_other', name: 'Other', color: '#64748B' }
+    { id: 'cat_housing', name: 'Casa / Affitto', nameIt: 'Casa / Affitto', nameEn: 'Housing', color: '#2563EB' },
+    { id: 'cat_groceries', name: 'Spesa / Cibo', nameIt: 'Spesa / Cibo', nameEn: 'Groceries', color: '#10B981' },
+    { id: 'cat_transport', name: 'Trasporti', nameIt: 'Trasporti', nameEn: 'Transport', color: '#F59E0B' },
+    { id: 'cat_dining', name: 'Ristoranti e Caffè', nameIt: 'Ristoranti e Caffè', nameEn: 'Dining & Coffee', color: '#EC4899' },
+    { id: 'cat_utilities', name: 'Bollette', nameIt: 'Bollette', nameEn: 'Utilities', color: '#8B5CF6' },
+    { id: 'cat_leisure', name: 'Svago', nameIt: 'Svago', nameEn: 'Leisure', color: '#06B6D4' },
+    { id: 'cat_other', name: 'Altro', nameIt: 'Altro', nameEn: 'Other', color: '#64748B' }
   ];
 
   const DEFAULT_SETTINGS = {
+    language: 'it',
     currency: 'DKK',
     taxRate: 38,
     goalType: 'net',
@@ -87,17 +88,479 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     visiblePanels: { ...DEFAULT_VISIBLE_PANELS }
   };
 
-  const MONTH_NAMES_IT = [
-    'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
-    'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'
-  ];
+  const MONTH_NAMES_BY_LANG = {
+    it: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  };
 
-  const MONTH_SHORT_IT = [
-    'Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu',
-    'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'
-  ];
+  const MONTH_SHORT_BY_LANG = {
+    it: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  };
 
-  const WEEKDAY_SHORT_IT = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+  const WEEKDAY_SHORT_BY_LANG = {
+    it: ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'],
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  };
+
+  const I18N = {
+    it: {
+      'auth.checking': 'Verifica accesso...',
+      'auth.loginTab': 'Accedi',
+      'auth.registerTab': 'Registrati',
+      'auth.email': 'Email',
+      'auth.emailPlaceholder': 'nome@esempio.com',
+      'auth.password': 'Password',
+      'auth.passwordPlaceholder': 'Almeno 6 caratteri',
+      'auth.loginBtn': 'Accedi',
+      'auth.registerBtn': 'Crea account',
+      'auth.loggingIn': 'Accesso...',
+      'auth.registering': 'Registrazione...',
+      'nav.home': 'Home',
+      'nav.dashboard': 'Dashboard',
+      'nav.expenses': 'Spese',
+      'nav.export': 'Esporta',
+      'nav.exportShiftsCsv': 'Esporta CSV (Excel)',
+      'nav.exportShiftsCsvTitle': 'Esporta i turni in formato CSV per Excel',
+      'nav.exportExpensesCsv': 'Esporta Spese CSV (Excel)',
+      'nav.exportExpensesCsvTitle': 'Esporta le spese in formato CSV per Excel',
+      'nav.exportJson': 'Esporta backup JSON',
+      'nav.exportJsonTitle': 'Scarica backup completo in JSON',
+      'nav.importJson': 'Importa backup JSON',
+      'nav.importJsonTitle': 'Ripristina backup da file JSON',
+      'nav.autoFile': 'Salvataggio su file (.json)',
+      'nav.autoFileTitle': 'Collega un file JSON sul computer per salvare automaticamente anche su disco',
+      'nav.settings': 'Impostazioni',
+      'nav.settingsTitle': 'Impostazioni datori, lingua, valuta e pannelli',
+      'theme.dark': 'Tema scuro',
+      'theme.light': 'Tema chiaro',
+      'sync.synced': 'Sincronizzato',
+      'sync.syncing': 'Sincronizzazione...',
+      'sync.offline': 'Offline',
+      'sync.error': 'Errore sync',
+      'sync.badgeOffline': 'Offline · salvato in locale',
+      'sync.badgeError': 'Errore sincronizzazione cloud',
+      'sync.badgeSyncing': 'Sincronizzazione cloud...',
+      'sync.badgeSynced': 'Cloud sincronizzato ({time})',
+      'header.logout': 'Esci',
+      'header.logoutTitle': "Esci dall'account",
+      'period.week': 'Settimana',
+      'period.month': 'Mese',
+      'period.year': 'Anno',
+      'period.all': 'Tutto',
+      'period.allLabel': 'Tutti i periodi',
+      'period.prev': 'Periodo precedente',
+      'period.next': 'Periodo successivo',
+      'period.today': 'Oggi',
+      'period.todayTitle': 'Torna al periodo corrente',
+      'filter.workplace': 'Luogo di lavoro',
+      'filter.allEmployers': 'Tutti i datori',
+      'migration.import': 'Importa nel cloud',
+      'migration.dismiss': 'Inizia da zero',
+      'shiftForm.newTitle': 'Nuovo turno',
+      'shiftForm.editTitle': 'Modifica turno',
+      'shiftForm.workplace': 'Luogo di lavoro',
+      'shiftForm.addWorkplaceTitle': 'Aggiungi un nuovo datore di lavoro',
+      'shiftForm.date': 'Data turno',
+      'shiftForm.presets': 'Turni pre-settati',
+      'shiftForm.noPresets': 'Nessun preset (aggiungili in Impostazioni)',
+      'shiftForm.start': 'Inizio',
+      'shiftForm.end': 'Fine',
+      'shiftForm.overnight': '+1g',
+      'shiftForm.notes': 'Note sul turno',
+      'shiftForm.notesPlaceholder': 'Es. servizio serale, inventario, sostituzione...',
+      'shiftForm.submitNew': 'Registra turno',
+      'shiftForm.submitEdit': 'Salva modifiche',
+      'shiftForm.cancelEdit': 'Annulla modifica',
+      'shiftsLog.title': 'Registro turni',
+      'shiftsLog.searchPlaceholder': 'Cerca note, luogo o data...',
+      'shiftsLog.sampleBadge': 'Esempio',
+      'shiftsLog.clearSamples': 'Elimina tutti i turni di esempio',
+      'shiftsLog.empty': 'Nessun turno trovato',
+      'table.date': 'Data',
+      'table.workplace': 'Luogo',
+      'table.time': 'Orario',
+      'table.hours': 'Ore',
+      'table.gross': 'Lordo',
+      'table.net': 'Netto',
+      'table.notes': 'Note',
+      'table.actions': 'Azioni',
+      'kpi.totalHours': 'Ore totali lavorate',
+      'kpi.grossPay': 'Guadagno lordo',
+      'kpi.avgPerShift': 'Media per turno: {val}',
+      'kpi.netEstimated': 'Netto stimato (-{tax}%)',
+      'kpi.taxesEstimated': 'Tasse stimate: {val}',
+      'kpi.avgRate': 'Tariffa media oraria',
+      'kpi.rateSub': 'Netto: {rate}/h · {hrs} h/turno',
+      'goal.title': 'Obiettivo mensile',
+      'goal.netBtn': 'Netto',
+      'goal.hoursBtn': 'Ore (h)',
+      'goal.editBtn': 'Modifica obiettivo',
+      'goal.of': '{achieved} su {target}',
+      'goal.remaining': 'Mancano {val}',
+      'goal.exceeded': 'Obiettivo superato di {val}!',
+      'charts.trendTitle': 'Andamento guadagni e ore',
+      'charts.shiftsByEmpTitle': 'Turni per posto di lavoro',
+      'charts.splitTitle': 'Divisione per posto di lavoro',
+      'charts.byHours': 'Per ore lavorate',
+      'charts.totalHoursLbl': 'Totale ore',
+      'charts.byCurrencyPrefix': 'Per',
+      'charts.grossLower': 'lordo',
+      'charts.totalGrossLbl': 'Totale lordo',
+      'charts.gross': 'Lordo',
+      'charts.net': 'Netto stimato',
+      'charts.hours': 'Ore lavorate',
+      'charts.emptyShifts': 'Nessun turno nel periodo selezionato',
+      'charts.noData': 'Nessun dato',
+      'granularity.days': 'Giorni',
+      'granularity.weeks': 'Settimane',
+      'granularity.months': 'Mesi',
+      'granularity.day': 'Giorno',
+      'granularity.week': 'Settimana',
+      'granularity.month': 'Mese',
+      'dock.label': 'Pannelli nascosti (clicca per ripristinare):',
+      'expenses.addBtn': '+ Aggiungi spesa',
+      'expenses.totalMonthly': 'Spese mensili totali',
+      'expenses.monthlyNetIncome': 'Netto mensile',
+      'expenses.pctSpent': '% del netto speso',
+      'expenses.remaining': 'Saldo rimanente',
+      'expenses.categoryBreakdown': 'Ripartizione per categoria',
+      'expenses.overTime': 'Andamento spese',
+      'expenses.noDataChart': 'Nessuna spesa da mostrare.',
+      'expenses.listTitle': 'Spese del mese',
+      'expenses.category': 'Categoria',
+      'expenses.allCategories': 'Tutte le categorie',
+      'expenses.colTitle': 'Titolo',
+      'expenses.colCategory': 'Categoria',
+      'expenses.colAmount': 'Importo',
+      'expenses.colPctNet': '% Netto mensile',
+      'expenses.emptyList': 'Nessuna spesa registrata per questo periodo.',
+      'expenses.monthlyTotalLbl': 'Totale mese',
+      'settings.title': 'Impostazioni',
+      'settings.generalHeading': 'Parametri generali e obiettivo',
+      'settings.language': 'Lingua',
+      'settings.currency': 'Valuta principale',
+      'settings.taxRate': 'Trattenute / Tasse stimate (%)',
+      'settings.goalNet': 'Obiettivo mensile netto',
+      'settings.goalHours': 'Obiettivo mensile ore (h)',
+      'settings.eurHint': 'Tasso di conversione EUR predefinito: 1 EUR = 7,47 DKK.',
+      'settings.saveParams': 'Salva parametri',
+      'settings.panelsHeading': 'Pannelli visibili nella Dashboard',
+      'settings.presetsHeading': 'Turni pre-settati (orari rapidi)',
+      'settings.presetLabelPlaceholder': 'Etichetta (es. 17-23)',
+      'settings.employersHeading': 'Luoghi di lavoro e tariffe base',
+      'settings.newEmployerPlaceholder': 'Nuovo datore (es. Café)',
+      'settings.ratePlaceholder': 'Tariffa/h',
+      'settings.categoriesHeading': 'Categorie spese',
+      'settings.newCategoryPlaceholder': 'Nuova categoria (es. Scarpe)',
+      'settings.dataHeading': 'Dati e backup locale',
+      'settings.restoreSamples': 'Ripristina 3 turni di esempio',
+      'settings.clearAll': 'Svuota tutti i turni',
+      'quickEmp.title': 'Nuovo luogo di lavoro',
+      'quickEmp.name': 'Nome datore / locale',
+      'quickEmp.namePlaceholder': 'Es. Osteria Nord',
+      'quickEmp.rate': 'Tariffa base',
+      'quickEmp.saveSelect': 'Salva e seleziona',
+      'expenseModal.addTitle': 'Aggiungi spesa',
+      'expenseModal.editTitle': 'Modifica spesa',
+      'expenseModal.titlePlaceholder': 'Es. Spesa supermercato',
+      'expenseModal.newCatBtn': '+ Nuova',
+      'expenseModal.newCatPlaceholder': 'Nome categoria',
+      'expenseModal.saveNew': 'Salva spesa',
+      'expenseModal.saveEdit': 'Salva modifiche',
+      'common.add': 'Aggiungi',
+      'common.save': 'Salva',
+      'common.delete': 'Elimina',
+      'common.cancel': 'Annulla',
+      'common.undo': 'Annulla',
+      'common.color': 'Colore',
+      'common.hourUnit': 'ora',
+      'common.translationAuto': 'Traduzione EN (auto)',
+      'common.translationLabel': 'Traduzione EN (auto se vuoto)',
+      'common.total': 'Totale'
+    },
+    en: {
+      'auth.checking': 'Checking sign-in...',
+      'auth.loginTab': 'Sign in',
+      'auth.registerTab': 'Register',
+      'auth.email': 'Email',
+      'auth.emailPlaceholder': 'name@example.com',
+      'auth.password': 'Password',
+      'auth.passwordPlaceholder': 'At least 6 characters',
+      'auth.loginBtn': 'Sign in',
+      'auth.registerBtn': 'Create account',
+      'auth.loggingIn': 'Signing in...',
+      'auth.registering': 'Creating account...',
+      'nav.home': 'Home',
+      'nav.dashboard': 'Dashboard',
+      'nav.expenses': 'Expenses',
+      'nav.export': 'Export',
+      'nav.exportShiftsCsv': 'Export Shifts CSV (Excel)',
+      'nav.exportShiftsCsvTitle': 'Export shifts in CSV format for Excel',
+      'nav.exportExpensesCsv': 'Export Expenses CSV (Excel)',
+      'nav.exportExpensesCsvTitle': 'Export expenses in CSV format for Excel',
+      'nav.exportJson': 'Export JSON backup',
+      'nav.exportJsonTitle': 'Download full JSON backup',
+      'nav.importJson': 'Import JSON backup',
+      'nav.importJsonTitle': 'Restore backup from JSON file',
+      'nav.autoFile': 'Auto-save to file (.json)',
+      'nav.autoFileTitle': 'Link a local JSON file on your computer to auto-save to disk',
+      'nav.settings': 'Settings',
+      'nav.settingsTitle': 'Settings for workplaces, language, currency, and panels',
+      'theme.dark': 'Dark theme',
+      'theme.light': 'Light theme',
+      'sync.synced': 'Synced',
+      'sync.syncing': 'Syncing...',
+      'sync.offline': 'Offline',
+      'sync.error': 'Sync error',
+      'sync.badgeOffline': 'Offline · saved locally',
+      'sync.badgeError': 'Cloud sync error',
+      'sync.badgeSyncing': 'Syncing to cloud...',
+      'sync.badgeSynced': 'Cloud synced ({time})',
+      'header.logout': 'Sign out',
+      'header.logoutTitle': 'Sign out of account',
+      'period.week': 'Week',
+      'period.month': 'Month',
+      'period.year': 'Year',
+      'period.all': 'All',
+      'period.allLabel': 'All periods',
+      'period.prev': 'Previous period',
+      'period.next': 'Next period',
+      'period.today': 'Today',
+      'period.todayTitle': 'Jump to current period',
+      'filter.workplace': 'Workplace',
+      'filter.allEmployers': 'All workplaces',
+      'migration.import': 'Import to cloud',
+      'migration.dismiss': 'Start fresh',
+      'shiftForm.newTitle': 'New shift',
+      'shiftForm.editTitle': 'Edit shift',
+      'shiftForm.workplace': 'Workplace',
+      'shiftForm.addWorkplaceTitle': 'Add a new workplace',
+      'shiftForm.date': 'Shift date',
+      'shiftForm.presets': 'Shift presets',
+      'shiftForm.noPresets': 'No presets (add them in Settings)',
+      'shiftForm.start': 'Start',
+      'shiftForm.end': 'End',
+      'shiftForm.overnight': '+1d',
+      'shiftForm.notes': 'Shift notes',
+      'shiftForm.notesPlaceholder': 'e.g. evening service, inventory, cover...',
+      'shiftForm.submitNew': 'Log shift',
+      'shiftForm.submitEdit': 'Save changes',
+      'shiftForm.cancelEdit': 'Cancel edit',
+      'shiftsLog.title': 'Shift Log',
+      'shiftsLog.searchPlaceholder': 'Search notes, workplace or date...',
+      'shiftsLog.sampleBadge': 'Sample',
+      'shiftsLog.clearSamples': 'Delete all sample shifts',
+      'shiftsLog.empty': 'No shifts found',
+      'table.date': 'Date',
+      'table.workplace': 'Workplace',
+      'table.time': 'Time',
+      'table.hours': 'Hours',
+      'table.gross': 'Gross',
+      'table.net': 'Net',
+      'table.notes': 'Notes',
+      'table.actions': 'Actions',
+      'kpi.totalHours': 'Total hours worked',
+      'kpi.grossPay': 'Gross pay',
+      'kpi.avgPerShift': 'Average per shift: {val}',
+      'kpi.netEstimated': 'Estimated net (-{tax}%)',
+      'kpi.taxesEstimated': 'Estimated tax: {val}',
+      'kpi.avgRate': 'Average hourly rate',
+      'kpi.rateSub': 'Net: {rate}/h · {hrs} h/shift',
+      'goal.title': 'Monthly goal',
+      'goal.netBtn': 'Net',
+      'goal.hoursBtn': 'Hours (h)',
+      'goal.editBtn': 'Edit goal',
+      'goal.of': '{achieved} of {target}',
+      'goal.remaining': '{val} remaining',
+      'goal.exceeded': 'Goal exceeded by {val}!',
+      'charts.trendTitle': 'Earnings & hours trend',
+      'charts.shiftsByEmpTitle': 'Shifts by workplace',
+      'charts.splitTitle': 'Workplace breakdown',
+      'charts.byHours': 'By hours worked',
+      'charts.totalHoursLbl': 'Total hours',
+      'charts.byCurrencyPrefix': 'By',
+      'charts.grossLower': 'gross',
+      'charts.totalGrossLbl': 'Total gross',
+      'charts.gross': 'Gross',
+      'charts.net': 'Estimated net',
+      'charts.hours': 'Hours worked',
+      'charts.emptyShifts': 'No shifts in selected period',
+      'charts.noData': 'No data',
+      'granularity.days': 'Days',
+      'granularity.weeks': 'Weeks',
+      'granularity.months': 'Months',
+      'granularity.day': 'Day',
+      'granularity.week': 'Week',
+      'granularity.month': 'Month',
+      'dock.label': 'Hidden panels (click to restore):',
+      'expenses.addBtn': '+ Add Expense',
+      'expenses.totalMonthly': 'Total Monthly Expenses',
+      'expenses.monthlyNetIncome': 'Monthly Net Income',
+      'expenses.pctSpent': '% of Net Income Spent',
+      'expenses.remaining': 'Remaining Balance',
+      'expenses.categoryBreakdown': 'Category Breakdown',
+      'expenses.overTime': 'Expenses Over Time',
+      'expenses.noDataChart': 'No expenses to display.',
+      'expenses.listTitle': 'Monthly Expenses',
+      'expenses.category': 'Category',
+      'expenses.allCategories': 'All Categories',
+      'expenses.colTitle': 'Title',
+      'expenses.colCategory': 'Category',
+      'expenses.colAmount': 'Amount',
+      'expenses.colPctNet': '% of Monthly Net Income',
+      'expenses.emptyList': 'No expenses logged for this period.',
+      'expenses.monthlyTotalLbl': 'Monthly total',
+      'settings.title': 'Settings',
+      'settings.generalHeading': 'General parameters & goal',
+      'settings.language': 'Language',
+      'settings.currency': 'Primary currency',
+      'settings.taxRate': 'Estimated tax / deductions (%)',
+      'settings.goalNet': 'Monthly net goal',
+      'settings.goalHours': 'Monthly hours goal (h)',
+      'settings.eurHint': 'Default EUR exchange rate: 1 EUR = 7.47 DKK.',
+      'settings.saveParams': 'Save parameters',
+      'settings.panelsHeading': 'Visible Dashboard panels',
+      'settings.presetsHeading': 'Shift presets (quick hours)',
+      'settings.presetLabelPlaceholder': 'Label (e.g. 17-23)',
+      'settings.employersHeading': 'Workplaces & base hourly rates',
+      'settings.newEmployerPlaceholder': 'New workplace (e.g. Café)',
+      'settings.ratePlaceholder': 'Rate/h',
+      'settings.categoriesHeading': 'Expense categories',
+      'settings.newCategoryPlaceholder': 'New category (e.g. Shoes)',
+      'settings.dataHeading': 'Data & local backup',
+      'settings.restoreSamples': 'Restore 3 sample shifts',
+      'settings.clearAll': 'Clear all shifts',
+      'quickEmp.title': 'New workplace',
+      'quickEmp.name': 'Workplace name',
+      'quickEmp.namePlaceholder': 'e.g. Osteria Nord',
+      'quickEmp.rate': 'Base rate',
+      'quickEmp.saveSelect': 'Save and select',
+      'expenseModal.addTitle': 'Add Expense',
+      'expenseModal.editTitle': 'Edit Expense',
+      'expenseModal.titlePlaceholder': 'e.g. Netto groceries',
+      'expenseModal.newCatBtn': '+ New',
+      'expenseModal.newCatPlaceholder': 'Category name',
+      'expenseModal.saveNew': 'Save Expense',
+      'expenseModal.saveEdit': 'Save Changes',
+      'common.add': 'Add',
+      'common.save': 'Save',
+      'common.delete': 'Delete',
+      'common.cancel': 'Cancel',
+      'common.undo': 'Undo',
+      'common.color': 'Color',
+      'common.hourUnit': 'hour',
+      'common.translationAuto': 'IT translation (auto)',
+      'common.translationLabel': 'IT translation (auto if blank)',
+      'common.total': 'Total'
+    }
+  };
+
+  const IT_TO_EN_DICT = {
+    'scarpe': 'shoes', 'vestiti': 'clothes', 'abbigliamento': 'clothing', 'giacca': 'jacket',
+    'maglietta': 't-shirt', 'pantaloni': 'pants', 'affitto': 'rent', 'casa': 'housing',
+    'bollette': 'utilities', 'luce': 'electricity', 'elettricita': 'electricity', 'acqua': 'water',
+    'gas': 'gas', 'spesa': 'groceries', 'supermercato': 'supermarket', 'cibo': 'food',
+    'trasporti': 'transport', 'treno': 'train', 'autobus': 'bus', 'bus': 'bus', 'metro': 'metro',
+    'benzina': 'fuel', 'carburante': 'fuel', 'parcheggio': 'parking', 'biglietto': 'ticket',
+    'palestra': 'gym', 'sport': 'sports', 'salute': 'health', 'farmacia': 'pharmacy',
+    'medico': 'doctor', 'dentista': 'dentist', 'caffe': 'coffee', 'bar': 'cafe',
+    'colazione': 'breakfast', 'pranzo': 'lunch', 'cena': 'dinner', 'ristorante': 'restaurant',
+    'ristoranti': 'restaurants', 'pizza': 'pizza', 'birra': 'beer', 'vino': 'wine', 'gelato': 'ice cream',
+    'pane': 'bread', 'latte': 'milk', 'telefono': 'phone', 'internet': 'internet',
+    'viaggi': 'travel', 'viaggio': 'trip', 'vacanza': 'vacation', 'hotel': 'hotel',
+    'regali': 'gifts', 'regalo': 'gift', 'animali': 'pets', 'libri': 'books', 'libro': 'book',
+    'musica': 'music', 'cinema': 'cinema', 'svago': 'leisure', 'abbonamenti': 'subscriptions',
+    'abbonamento': 'subscription', 'tasse': 'taxes', 'assicurazione': 'insurance', 'banca': 'bank',
+    'lavoro': 'work', 'pulizie': 'cleaning', 'parrucchiere': 'hairdresser', 'bici': 'bicycle',
+    'bicicletta': 'bicycle', 'auto': 'car', 'macchina': 'car', 'tecnologia': 'tech',
+    'elettronica': 'electronics', 'arredamento': 'furniture', 'giardino': 'garden', 'altro': 'other'
+  };
+
+  const EN_TO_IT_DICT = Object.entries(IT_TO_EN_DICT).reduce((acc, [it, en]) => {
+    if (!acc[en]) acc[en] = it;
+    return acc;
+  }, {});
+
+  function getLang() {
+    return state.settings && state.settings.language === 'en' ? 'en' : 'it';
+  }
+
+  function t(key, vars = null) {
+    const lang = getLang();
+    let str = (I18N[lang] && I18N[lang][key]) || I18N.it[key] || key;
+    if (vars && typeof vars === 'object') {
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replaceAll(`{${k}}`, String(v));
+      }
+    }
+    return str;
+  }
+
+  function matchCase(source, target) {
+    if (!source || !target) return target;
+    if (source[0] === source[0].toUpperCase() && source[0] !== source[0].toLowerCase()) {
+      return target.charAt(0).toUpperCase() + target.slice(1);
+    }
+    return target;
+  }
+
+  function lookupOfflineTranslation(text, fromLang, toLang) {
+    const clean = String(text || '').trim();
+    if (!clean || fromLang === toLang) return '';
+    const norm = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const dict = fromLang === 'it' ? IT_TO_EN_DICT : EN_TO_IT_DICT;
+    if (dict[norm]) {
+      return matchCase(clean, dict[norm]);
+    }
+    return '';
+  }
+
+  async function autoTranslateText(text, fromLang, toLang) {
+    const clean = String(text || '').trim();
+    if (!clean || fromLang === toLang) return clean;
+
+    const offline = lookupOfflineTranslation(clean, fromLang, toLang);
+    if (offline) return offline;
+
+    if (!navigator.onLine) return '';
+    try {
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${fromLang}|${toLang}`;
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return '';
+      const data = await res.json();
+      const translated = data && data.responseData && typeof data.responseData.translatedText === 'string'
+        ? data.responseData.translatedText.trim()
+        : '';
+      if (!translated || translated.toUpperCase().includes('MYMEMORY WARNING')) {
+        return '';
+      }
+      return matchCase(clean, translated);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function applyStaticTranslations() {
+    const lang = getLang();
+    document.documentElement.setAttribute('lang', lang);
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.setAttribute('placeholder', t(key));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) el.setAttribute('title', t(key));
+    });
+  }
 
   // =========================================================================
   // Date & Formatting Utilities
@@ -174,7 +637,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
   function formatDateDisplay(iso) {
     const d = parseISODate(iso);
-    const wd = WEEKDAY_SHORT_IT[d.getDay()];
+    const wd = WEEKDAY_SHORT_BY_LANG[getLang()][d.getDay()];
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const yyyy = d.getFullYear();
@@ -428,6 +891,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   function applyParsedPayload(parsed) {
     const rawSettings = parsed.settings || {};
     state.settings = {
+      language: rawSettings.language === 'en' ? 'en' : 'it',
       currency: String(rawSettings.currency || DEFAULT_SETTINGS.currency),
       taxRate: Number.isFinite(Number(rawSettings.taxRate)) ? Number(rawSettings.taxRate) : DEFAULT_SETTINGS.taxRate,
       goalType: rawSettings.goalType === 'hours' ? 'hours' : 'net',
@@ -520,9 +984,20 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   }
 
   function normalizeExpenseCategory(c) {
+    const rawId = String(c.id || generateId('cat'));
+    const rawName = String(c.name || c.nameIt || c.nameEn || 'Altro').trim() || 'Altro';
+    const defMatch = DEFAULT_EXPENSE_CATEGORIES.find((d) =>
+      d.id === rawId ||
+      d.nameIt.toLowerCase() === rawName.toLowerCase() ||
+      d.nameEn.toLowerCase() === rawName.toLowerCase()
+    );
+    const nameIt = String(c.nameIt || (defMatch ? defMatch.nameIt : rawName)).trim();
+    const nameEn = String(c.nameEn || (defMatch ? defMatch.nameEn : lookupOfflineTranslation(nameIt, 'it', 'en'))).trim();
     return {
-      id: String(c.id || generateId('cat')),
-      name: String(c.name || 'Other').trim() || 'Other',
+      id: rawId,
+      name: rawName,
+      nameIt,
+      nameEn,
       color: typeof c.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : '#64748B'
     };
   }
@@ -531,10 +1006,14 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const rawDate = String(e.date || '');
     const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : toISODate(new Date());
     const amountNum = Number(e.amount);
+    const rawTitle = String(e.title || e.titleIt || e.titleEn || 'Expense').trim() || 'Expense';
     return {
       id: String(e.id || generateId('exp')),
-      title: String(e.title || 'Expense').trim() || 'Expense',
+      title: rawTitle,
+      titleIt: String(e.titleIt || rawTitle).trim(),
+      titleEn: String(e.titleEn || '').trim(),
       amount: Number.isFinite(amountNum) && amountNum > 0 ? amountNum : 0,
+      categoryId: e.categoryId ? String(e.categoryId) : '',
       category: String(e.category || 'Other').trim() || 'Other',
       date: safeDate
     };
@@ -544,29 +1023,29 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (els.syncStatusPill && els.syncStatusText) {
       els.syncStatusPill.classList.remove('is-synced', 'is-syncing', 'is-offline', 'is-error');
       const labels = {
-        synced: 'Sincronizzato',
-        syncing: 'Sincronizzazione...',
-        offline: 'Offline',
-        error: 'Errore sync'
+        synced: t('sync.synced'),
+        syncing: t('sync.syncing'),
+        offline: t('sync.offline'),
+        error: t('sync.error')
       };
       const cls = `is-${mode || 'synced'}`;
       els.syncStatusPill.classList.add(cls);
-      els.syncStatusText.textContent = customText || labels[mode] || 'Sincronizzato';
+      els.syncStatusText.textContent = customText || labels[mode] || t('sync.synced');
     }
 
     if (els.saveStatusBadge && els.saveStatusText) {
       els.saveStatusBadge.classList.toggle('is-warning', mode === 'offline' || mode === 'error');
       if (mode === 'offline') {
-        els.saveStatusText.textContent = 'Offline · salvato in locale';
+        els.saveStatusText.textContent = t('sync.badgeOffline');
       } else if (mode === 'error') {
-        els.saveStatusText.textContent = 'Errore sincronizzazione cloud';
+        els.saveStatusText.textContent = t('sync.badgeError');
       } else if (mode === 'syncing') {
-        els.saveStatusText.textContent = 'Sincronizzazione cloud...';
+        els.saveStatusText.textContent = t('sync.badgeSyncing');
       } else {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
-        els.saveStatusText.textContent = `Cloud sincronizzato (${hh}:${mm})`;
+        els.saveStatusText.textContent = t('sync.badgeSynced', { time: `${hh}:${mm}` });
       }
     }
   }
@@ -1083,16 +1562,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     closeSidebarBtn: document.getElementById('closeSidebarBtn'),
     mobileViewLabel: document.getElementById('mobileViewLabel'),
     mobileThemeBtn: document.getElementById('mobileThemeBtn'),
-    mobileTabShiftsBtn: document.getElementById('mobileTabShiftsBtn'),
-    mobileTabExpensesBtn: document.getElementById('mobileTabExpensesBtn'),
     navHomeBtn: document.getElementById('navHomeBtn'),
     navDashboardBtn: document.getElementById('navDashboardBtn'),
     navExpensesBtn: document.getElementById('navExpensesBtn'),
     exportMenuBtn: document.getElementById('exportMenuBtn'),
     exportSubmenu: document.getElementById('exportSubmenu'),
     pageTitle: document.getElementById('pageTitle'),
-    tabShiftsBtn: document.getElementById('tabShiftsBtn'),
-    tabExpensesBtn: document.getElementById('tabExpensesBtn'),
     shiftsFilterBar: document.getElementById('shiftsFilterBar'),
     homeView: document.getElementById('homeView'),
     dashboardView: document.getElementById('dashboardView'),
@@ -1204,6 +1679,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
     settingsModal: document.getElementById('settingsModal'),
     closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+    settingLanguage: document.getElementById('settingLanguage'),
     settingCurrency: document.getElementById('settingCurrency'),
     settingTaxRate: document.getElementById('settingTaxRate'),
     settingGoalNet: document.getElementById('settingGoalNet'),
@@ -1223,6 +1699,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     settingsCategoriesList: document.getElementById('settingsCategoriesList'),
     addCategorySettingsForm: document.getElementById('addCategorySettingsForm'),
     newCategoryName: document.getElementById('newCategoryName'),
+    newCategoryTranslation: document.getElementById('newCategoryTranslation'),
     newCategoryColor: document.getElementById('newCategoryColor'),
     settingsRestoreSamplesBtn: document.getElementById('settingsRestoreSamplesBtn'),
     settingsClearAllBtn: document.getElementById('settingsClearAllBtn'),
@@ -1243,16 +1720,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     expKpiCountBadge: document.getElementById('expKpiCountBadge'),
     expKpiTotal: document.getElementById('expKpiTotal'),
     expKpiTotalEur: document.getElementById('expKpiTotalEur'),
-    expKpiTotalSub: document.getElementById('expKpiTotalSub'),
     expKpiNetIncome: document.getElementById('expKpiNetIncome'),
     expKpiNetIncomeEur: document.getElementById('expKpiNetIncomeEur'),
-    expKpiNetIncomeSub: document.getElementById('expKpiNetIncomeSub'),
     expKpiPctSpent: document.getElementById('expKpiPctSpent'),
     expPctBarFill: document.getElementById('expPctBarFill'),
-    expKpiPctSpentSub: document.getElementById('expKpiPctSpentSub'),
     expKpiRemaining: document.getElementById('expKpiRemaining'),
     expKpiRemainingEur: document.getElementById('expKpiRemainingEur'),
-    expKpiRemainingSub: document.getElementById('expKpiRemainingSub'),
     expensesChartsGrid: document.getElementById('expensesChartsGrid'),
     expenseCategoryDonut: document.getElementById('expenseCategoryDonut'),
     expenseCategoryCenter: document.getElementById('expenseCategoryCenter'),
@@ -1274,12 +1747,15 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     expenseForm: document.getElementById('expenseForm'),
     editingExpenseId: document.getElementById('editingExpenseId'),
     expenseTitle: document.getElementById('expenseTitle'),
+    expenseTitleTranslation: document.getElementById('expenseTitleTranslation'),
+    expenseTitleTransLabel: document.getElementById('expenseTitleTransLabel'),
     expenseAmount: document.getElementById('expenseAmount'),
     expenseDate: document.getElementById('expenseDate'),
     expenseCategory: document.getElementById('expenseCategory'),
     quickAddCategoryBtn: document.getElementById('quickAddCategoryBtn'),
     quickCategoryInlineBox: document.getElementById('quickCategoryInlineBox'),
     quickCatName: document.getElementById('quickCatName'),
+    quickCatTranslation: document.getElementById('quickCatTranslation'),
     quickCatColor: document.getElementById('quickCatColor'),
     saveQuickCatBtn: document.getElementById('saveQuickCatBtn'),
     cancelQuickCatBtn: document.getElementById('cancelQuickCatBtn'),
@@ -1318,21 +1794,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.navDashboardBtn.classList.toggle('active', isDash);
     if (els.navExpensesBtn) els.navExpensesBtn.classList.toggle('active', isExp);
 
-    [
-      [els.tabShiftsBtn, els.tabExpensesBtn],
-      [els.mobileTabShiftsBtn, els.mobileTabExpensesBtn]
-    ].forEach(([shiftsBtn, expBtn]) => {
-      if (shiftsBtn) {
-        shiftsBtn.classList.toggle('active', !isExp);
-        shiftsBtn.setAttribute('aria-selected', String(!isExp));
-      }
-      if (expBtn) {
-        expBtn.classList.toggle('active', isExp);
-        expBtn.setAttribute('aria-selected', String(isExp));
-      }
-    });
-
-    const label = isExp ? 'Expenses' : (isDash ? 'Dashboard' : 'Home');
+    const label = isExp ? t('nav.expenses') : (isDash ? t('nav.dashboard') : t('nav.home'));
     els.pageTitle.textContent = label;
     if (els.mobileViewLabel) els.mobileViewLabel.textContent = label;
 
@@ -1435,14 +1897,16 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dock-chip';
-      btn.title = `Mostra pannello ${p.label}`;
+      const pLabel = getLang() === 'en' ? (p.labelEn || p.label) : p.label;
+      const pShort = getLang() === 'en' ? (p.shortLabelEn || p.shortLabel) : p.shortLabel;
+      btn.title = getLang() === 'en' ? `Show ${pLabel} panel` : `Mostra pannello ${pLabel}`;
       btn.innerHTML = `
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
           <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
           <line x1="1" y1="1" x2="23" y2="23"></line>
         </svg>
-        <span>${escapeHtml(p.shortLabel)}</span>
+        <span>${escapeHtml(pShort)}</span>
       `;
       btn.addEventListener('click', () => setPanelVisibility(p.id, true));
       els.hiddenPanelsChips.appendChild(btn);
@@ -1477,7 +1941,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const theme = state.settings.theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     if (els.themeToggleText) {
-      els.themeToggleText.textContent = theme === 'dark' ? 'Tema chiaro' : 'Tema scuro';
+      els.themeToggleText.textContent = theme === 'dark' ? t('theme.light') : t('theme.dark');
     }
     if (els.shiftEmployer) {
       applyEntryCardTint(getEmployerById(els.shiftEmployer.value));
@@ -1496,7 +1960,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const prevFilterEmp = els.employerFilter.value;
 
     els.shiftEmployer.innerHTML = '';
-    els.employerFilter.innerHTML = '<option value="all">Tutti i datori</option>';
+    els.employerFilter.innerHTML = `<option value="all">${escapeHtml(t('filter.allEmployers'))}</option>`;
 
     for (const emp of state.employers) {
       const optForm = document.createElement('option');
@@ -1540,7 +2004,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (!Array.isArray(state.presets) || state.presets.length === 0) {
       const hint = document.createElement('span');
       hint.className = 'presets-empty-hint';
-      hint.textContent = 'Nessun preset (aggiungili in Impostazioni)';
+      hint.textContent = t('shiftForm.noPresets');
       els.shiftPresetsContainer.appendChild(hint);
       return;
     }
@@ -1614,21 +2078,24 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
     if (ui.periodType === 'all') {
       els.periodStepper.classList.add('disabled');
-      els.currentPeriodLabel.textContent = 'Tutti i periodi';
+      els.currentPeriodLabel.textContent = t('period.allLabel');
       return;
     }
 
     els.periodStepper.classList.remove('disabled');
     const range = getPeriodRange();
+    const lang = getLang();
+    const mShort = MONTH_SHORT_BY_LANG[lang];
+    const mNames = MONTH_NAMES_BY_LANG[lang];
 
     if (ui.periodType === 'week') {
       const s = range.startDate;
       const e = range.endDate;
-      const sText = `${String(s.getDate()).padStart(2, '0')} ${MONTH_SHORT_IT[s.getMonth()]}`;
-      const eText = `${String(e.getDate()).padStart(2, '0')} ${MONTH_SHORT_IT[e.getMonth()]} ${e.getFullYear()}`;
+      const sText = `${String(s.getDate()).padStart(2, '0')} ${mShort[s.getMonth()]}`;
+      const eText = `${String(e.getDate()).padStart(2, '0')} ${mShort[e.getMonth()]} ${e.getFullYear()}`;
       els.currentPeriodLabel.textContent = `${sText} – ${eText}`;
     } else if (ui.periodType === 'month') {
-      els.currentPeriodLabel.textContent = `${MONTH_NAMES_IT[ui.anchorDate.getMonth()]} ${ui.anchorDate.getFullYear()}`;
+      els.currentPeriodLabel.textContent = `${mNames[ui.anchorDate.getMonth()]} ${ui.anchorDate.getFullYear()}`;
     } else if (ui.periodType === 'year') {
       els.currentPeriodLabel.textContent = `${ui.anchorDate.getFullYear()}`;
     }
@@ -1643,7 +2110,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const showEur = isDkkCurrency();
     const sum = summarizeShifts(periodShifts);
 
-    els.kpiShiftCountBadge.textContent = `${sum.count} ${sum.count === 1 ? 'turno' : 'turni'}`;
+    const shiftWord = getLang() === 'en' ? (sum.count === 1 ? 'shift' : 'shifts') : (sum.count === 1 ? 'turno' : 'turni');
+    els.kpiShiftCountBadge.textContent = `${sum.count} ${shiftWord}`;
     els.kpiTotalHours.textContent = formatHours(sum.hours);
 
     els.kpiEmployerHours.innerHTML = '';
@@ -1672,19 +2140,22 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.kpiGross.textContent = formatCurrency(sum.grossPay, cur);
     els.kpiGrossEur.textContent = formatEur(sum.grossPay);
     els.kpiGrossEur.hidden = !showEur;
-    els.kpiGrossSub.textContent = `Media per turno: ${formatCurrency(sum.avgGrossPerShift, cur)}`;
+    els.kpiGrossSub.textContent = t('kpi.avgPerShift', { val: formatCurrency(sum.avgGrossPerShift, cur) });
 
     const taxPctStr = formatNumberIT(state.settings.taxRate, state.settings.taxRate % 1 === 0 ? 0 : 1);
-    els.kpiNetLabel.textContent = `Netto stimato (-${taxPctStr}%)`;
+    els.kpiNetLabel.textContent = t('kpi.netEstimated', { tax: taxPctStr });
     els.kpiNet.textContent = formatCurrency(sum.netPay, cur);
     els.kpiNetEur.textContent = formatEur(sum.netPay);
     els.kpiNetEur.hidden = !showEur;
-    els.kpiNetSub.textContent = `Tasse stimate: ${formatCurrency(sum.taxAmount, cur)}`;
+    els.kpiNetSub.textContent = t('kpi.taxesEstimated', { val: formatCurrency(sum.taxAmount, cur) });
 
     els.kpiEffectiveRate.textContent = `${formatNumberIT(sum.avgHourlyGross, 2)} ${cur}/h`;
     els.kpiEffectiveRateEur.textContent = formatEurRate(sum.avgHourlyGross);
     els.kpiEffectiveRateEur.hidden = !showEur;
-    els.kpiEffectiveRateSub.textContent = `Netto: ${formatNumberIT(sum.avgHourlyNet, 2)} ${cur}/h · ${formatNumberIT(sum.avgHoursPerShift, 2)} h/turno`;
+    els.kpiEffectiveRateSub.textContent = t('kpi.rateSub', {
+      rate: `${formatNumberIT(sum.avgHourlyNet, 2)} ${cur}`,
+      hrs: formatNumberIT(sum.avgHoursPerShift, 2)
+    });
   }
 
   function renderMonthlyGoal() {
@@ -1694,7 +2165,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const monthStart = toISODate(new Date(goalDate.getFullYear(), goalDate.getMonth(), 1));
     const monthEnd = toISODate(new Date(goalDate.getFullYear(), goalDate.getMonth() + 1, 0));
 
-    els.goalMonthLabel.textContent = `${MONTH_NAMES_IT[goalDate.getMonth()]} ${goalDate.getFullYear()}`;
+    els.goalMonthLabel.textContent = `${MONTH_NAMES_BY_LANG[getLang()][goalDate.getMonth()]} ${goalDate.getFullYear()}`;
 
     const monthShifts = state.shifts.filter((s) => {
       if (s.date < monthStart || s.date > monthEnd) return false;
@@ -1722,21 +2193,21 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.goalPercentBadge.textContent = `${formatNumberIT(rawPct, 1)}%`;
 
     if (isHours) {
-      els.goalStatsText.textContent = `${formatHours(achieved)} su ${formatHours(target)}`;
+      els.goalStatsText.textContent = t('goal.of', { achieved: formatHours(achieved), target: formatHours(target) });
       els.goalStatsEur.hidden = true;
       els.goalRemainingText.textContent = remaining > 0
-        ? `Mancano ${formatHours(remaining)}`
-        : `Obiettivo superato di ${formatHours(achieved - target)}!`;
+        ? t('goal.remaining', { val: formatHours(remaining) })
+        : t('goal.exceeded', { val: formatHours(achieved - target) });
       els.goalRemainingEur.hidden = true;
     } else {
-      els.goalStatsText.textContent = `${formatCurrency(achieved, cur)} su ${formatCurrency(target, cur)}`;
+      els.goalStatsText.textContent = t('goal.of', { achieved: formatCurrency(achieved, cur), target: formatCurrency(target, cur) });
       els.goalStatsEur.hidden = !showEur;
       if (showEur) {
-        els.goalStatsEur.textContent = `${formatEur(achieved)} su ${formatNumberIT(dkkToEur(target), 2)} €`;
+        els.goalStatsEur.textContent = t('goal.of', { achieved: formatEur(achieved), target: `${formatNumberIT(dkkToEur(target), 2)} €` });
       }
       els.goalRemainingText.textContent = remaining > 0
-        ? `Mancano ${formatCurrency(remaining, cur)}`
-        : `Obiettivo superato di ${formatCurrency(achieved - target, cur)}!`;
+        ? t('goal.remaining', { val: formatCurrency(remaining, cur) })
+        : t('goal.exceeded', { val: formatCurrency(achieved - target, cur) });
       els.goalRemainingEur.hidden = !showEur;
       if (showEur) {
         els.goalRemainingEur.textContent = remaining > 0
@@ -1790,10 +2261,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       } else if (ui.granularity === 'week') {
         const mon = getMondayOfWeek(d);
         key = toISODate(mon);
-        label = `Sett ${getISOWeekNumber(d)}`;
+        label = `${getLang() === 'en' ? 'W' : 'Sett '}${getISOWeekNumber(d)}`;
       } else {
         key = s.date.slice(0, 7);
-        label = `${MONTH_SHORT_IT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+        label = `${MONTH_SHORT_BY_LANG[getLang()][d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
       }
 
       const bucket = map.get(key) || {
@@ -1967,10 +2438,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       } else if (ui.shiftsGranularity === 'week') {
         const mon = getMondayOfWeek(d);
         key = toISODate(mon);
-        label = `Sett ${getISOWeekNumber(d)}`;
+        label = `${getLang() === 'en' ? 'W' : 'Sett '}${getISOWeekNumber(d)}`;
       } else {
         key = s.date.slice(0, 7);
-        label = `${MONTH_SHORT_IT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+        label = `${MONTH_SHORT_BY_LANG[getLang()][d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
       }
 
       const bucket = map.get(key) || {
@@ -2133,7 +2604,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
       const li = document.createElement('li');
       li.className = 'donut-legend-item';
-      li.innerHTML = '<span class="donut-legend-left" style="color:var(--text-muted)">Nessun dato</span>';
+      li.innerHTML = `<span class="donut-legend-left" style="color:var(--text-muted)">${escapeHtml(t('charts.noData'))}</span>`;
       legendEl.appendChild(li);
       return [];
     }
@@ -2219,7 +2690,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       els.employerHoursLegend,
       hoursSlicesRaw,
       formatHours(sum.hours),
-      'Totale ore',
+      t('charts.totalHoursLbl'),
       (v) => `${formatNumberIT(v, 1)} h`,
       null
     );
@@ -2231,7 +2702,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       .map((e, idx) => ({
         label: e.name,
         value: e.grossPay,
-        extra: `Netto stimato: ${formatCurrency(e.netPay, cur)}${showEur ? ` (${formatEur(e.netPay)})` : ''}`,
+        extra: `${t('charts.net')}: ${formatCurrency(e.netPay, cur)}${showEur ? ` (${formatEur(e.netPay)})` : ''}`,
         color: e.color,
         hovered: idx === hoveredEmployerPaySlice
       }));
@@ -2242,7 +2713,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       els.employerPayLegend,
       paySlicesRaw,
       `${formatNumberIT(sum.grossPay, 0)} ${cur}`,
-      showEur ? formatEur(sum.grossPay, 0) : 'Totale lordo',
+      showEur ? formatEur(sum.grossPay, 0) : t('charts.totalGrossLbl'),
       (v) => `${formatNumberIT(v, 0)} ${cur}`,
       showEur ? (v) => formatEur(v, 2) : null
     );
@@ -2260,9 +2731,15 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
 
     els.sampleBanner.hidden = false;
-    els.sampleBannerCountText.textContent = sampleShifts.length === 1
-      ? 'È presente 1 turno di esempio contrassegnato. Puoi eliminarlo con un clic.'
-      : `Sono presenti ${sampleShifts.length} turni di esempio contrassegnati. Puoi eliminarli tutti con un clic.`;
+    if (getLang() === 'en') {
+      els.sampleBannerCountText.textContent = sampleShifts.length === 1
+        ? '1 sample shift is marked. You can delete it in one click.'
+        : `${sampleShifts.length} sample shifts are marked. You can delete them all in one click.`;
+    } else {
+      els.sampleBannerCountText.textContent = sampleShifts.length === 1
+        ? 'È presente 1 turno di esempio contrassegnato. Puoi eliminarlo con un clic.'
+        : `Sono presenti ${sampleShifts.length} turni di esempio contrassegnati. Puoi eliminarli tutti con un clic.`;
+    }
   }
 
   function renderSortIndicators() {
@@ -2281,8 +2758,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const cur = state.settings.currency;
     const showEur = isDkkCurrency();
     const rows = getTableFilteredShifts(periodShifts);
-
-    els.shiftCountBadge.textContent = `${rows.length} ${rows.length === 1 ? 'turno' : 'turni'}`;
+    const shiftWord = getLang() === 'en' ? (rows.length === 1 ? 'shift' : 'shifts') : (rows.length === 1 ? 'turno' : 'turni');
+    els.shiftCountBadge.textContent = `${rows.length} ${shiftWord}`;
     renderSortIndicators();
     renderSampleBanner();
 
@@ -2367,7 +2844,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
     const footTr = document.createElement('tr');
     footTr.innerHTML = `
-      <td colspan="3">Totale (${rows.length} ${rows.length === 1 ? 'turno' : 'turni'})</td>
+      <td colspan="3">${escapeHtml(t('common.total'))} (${rows.length} ${shiftWord})</td>
       <td class="num-col">${formatHours(totalHours)}</td>
       <td class="num-col">
         <div>${formatCurrency(totalGross, cur)}</div>
@@ -2387,13 +2864,19 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   // =========================================================================
 
   function updateAll() {
+    applyStaticTranslations();
     applyTheme();
     updateCurrencyUnits();
+    if (els.formTitle && els.submitShiftBtn) {
+      els.formTitle.textContent = ui.editingId ? t('shiftForm.editTitle') : t('shiftForm.newTitle');
+      els.submitShiftBtn.textContent = ui.editingId ? t('shiftForm.submitEdit') : t('shiftForm.submitNew');
+    }
     renderEmployerSelects();
     renderExpenseCategorySelects();
     renderPeriodHeader();
     updateLiveFormPreview();
     applyPanelVisibility();
+    setActiveView(ui.activeView, false);
 
     const periodShifts = getPeriodFilteredShifts();
     renderShiftsTable(periodShifts);
@@ -2408,7 +2891,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
   }
 
   // =========================================================================
-  // Expenses: Calculations, Rendering, Charts & Modal
+  // Expenses: Bilingual Helpers, Calculations, Rendering, Charts & Modal
   // =========================================================================
 
   function getMonthKey(dateObj) {
@@ -2417,30 +2900,82 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     return `${y}-${m}`;
   }
 
-  function getCategoryByName(name) {
-    const clean = String(name || '').trim().toLowerCase();
-    const match = state.expenseCategories.find((c) => c.name.toLowerCase() === clean);
-    return match || { id: 'custom', name: String(name || 'Other').trim() || 'Other', color: '#64748B' };
+  function getLocalizedCategoryName(cat) {
+    if (!cat) return getLang() === 'en' ? 'Other' : 'Altro';
+    if (getLang() === 'en') {
+      return cat.nameEn || cat.nameIt || cat.name || 'Other';
+    }
+    return cat.nameIt || cat.nameEn || cat.name || 'Altro';
   }
 
-  function getAllExpenseCategoryNames() {
-    const seen = new Set();
-    const out = [];
+  function getLocalizedExpenseTitle(exp) {
+    if (!exp) return '';
+    if (getLang() === 'en') {
+      return exp.titleEn || exp.titleIt || exp.title || '';
+    }
+    return exp.titleIt || exp.titleEn || exp.title || '';
+  }
+
+  function getCategoryForExpense(expOrName) {
+    if (expOrName && typeof expOrName === 'object') {
+      if (expOrName.categoryId) {
+        const byId = state.expenseCategories.find((c) => c.id === expOrName.categoryId);
+        if (byId) return byId;
+      }
+      const clean = String(expOrName.category || '').trim().toLowerCase();
+      const match = state.expenseCategories.find((c) =>
+        c.name.toLowerCase() === clean ||
+        (c.nameIt && c.nameIt.toLowerCase() === clean) ||
+        (c.nameEn && c.nameEn.toLowerCase() === clean)
+      );
+      return match || { id: 'custom', name: String(expOrName.category || 'Altro').trim() || 'Altro', color: '#64748B' };
+    }
+    const clean = String(expOrName || '').trim().toLowerCase();
+    const match = state.expenseCategories.find((c) =>
+      c.id.toLowerCase() === clean ||
+      c.name.toLowerCase() === clean ||
+      (c.nameIt && c.nameIt.toLowerCase() === clean) ||
+      (c.nameEn && c.nameEn.toLowerCase() === clean)
+    );
+    return match || { id: 'custom', name: String(expOrName || 'Altro').trim() || 'Altro', color: '#64748B' };
+  }
+
+  async function ensureMissingTranslations() {
+    const targetLang = getLang();
+    const sourceLang = targetLang === 'en' ? 'it' : 'en';
+    let changed = false;
+
     for (const cat of state.expenseCategories) {
-      const key = cat.name.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(cat.name);
+      const targetVal = targetLang === 'en' ? cat.nameEn : cat.nameIt;
+      const sourceVal = targetLang === 'en' ? (cat.nameIt || cat.name) : (cat.nameEn || cat.name);
+      if (!targetVal && sourceVal) {
+        const translated = await autoTranslateText(sourceVal, sourceLang, targetLang);
+        if (translated) {
+          if (targetLang === 'en') cat.nameEn = translated;
+          else cat.nameIt = translated;
+          changed = true;
+        }
       }
     }
+
     for (const exp of state.expenses) {
-      const key = String(exp.category || '').trim().toLowerCase();
-      if (key && !seen.has(key)) {
-        seen.add(key);
-        out.push(exp.category.trim());
+      const targetVal = targetLang === 'en' ? exp.titleEn : exp.titleIt;
+      const sourceVal = targetLang === 'en' ? (exp.titleIt || exp.title) : (exp.titleEn || exp.title);
+      if (!targetVal && sourceVal) {
+        const translated = await autoTranslateText(sourceVal, sourceLang, targetLang);
+        if (translated) {
+          if (targetLang === 'en') exp.titleEn = translated;
+          else exp.titleIt = translated;
+          changed = true;
+        }
       }
     }
-    return out;
+
+    if (changed) {
+      saveState();
+      updateAll();
+      if (!els.settingsModal.hidden) renderSettingsCategories();
+    }
   }
 
   function getMonthlyNetIncomeForMonthKey(monthKey) {
@@ -2468,18 +3003,17 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
   function renderExpenseCategorySelects() {
     if (!els.expenseCategoryFilter && !els.expenseCategory) return;
-    const names = getAllExpenseCategoryNames();
 
     if (els.expenseCategoryFilter) {
       const prevFilter = ui.expenseCategoryFilter || els.expenseCategoryFilter.value || 'all';
-      els.expenseCategoryFilter.innerHTML = '<option value="all">All Categories</option>';
-      for (const name of names) {
+      els.expenseCategoryFilter.innerHTML = `<option value="all">${escapeHtml(t('expenses.allCategories'))}</option>`;
+      for (const cat of state.expenseCategories) {
         const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
+        opt.value = cat.id;
+        opt.textContent = getLocalizedCategoryName(cat);
         els.expenseCategoryFilter.appendChild(opt);
       }
-      if (prevFilter === 'all' || names.some((n) => n === prevFilter)) {
+      if (prevFilter === 'all' || state.expenseCategories.some((c) => c.id === prevFilter)) {
         els.expenseCategoryFilter.value = prevFilter;
         ui.expenseCategoryFilter = prevFilter;
       } else {
@@ -2493,19 +3027,11 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       els.expenseCategory.innerHTML = '';
       for (const cat of state.expenseCategories) {
         const opt = document.createElement('option');
-        opt.value = cat.name;
-        opt.textContent = cat.name;
+        opt.value = cat.id;
+        opt.textContent = getLocalizedCategoryName(cat);
         els.expenseCategory.appendChild(opt);
       }
-      for (const name of names) {
-        if (!state.expenseCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.textContent = name;
-          els.expenseCategory.appendChild(opt);
-        }
-      }
-      if (prevCat && Array.from(els.expenseCategory.options).some((o) => o.value === prevCat)) {
+      if (prevCat && state.expenseCategories.some((c) => c.id === prevCat)) {
         els.expenseCategory.value = prevCat;
       } else if (els.expenseCategory.options.length > 0) {
         els.expenseCategory.selectedIndex = 0;
@@ -2513,14 +3039,15 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
   }
 
-  function buildCategoryBadgeHtml(categoryName) {
-    const cat = getCategoryByName(categoryName);
+  function buildCategoryBadgeHtml(expOrName) {
+    const cat = getCategoryForExpense(expOrName);
+    const label = getLocalizedCategoryName(cat);
     const { r, g, b } = hexToRgb(cat.color);
     const isDark = state.settings.theme === 'dark';
     const bg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.2 : 0.12})`;
     const border = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.42 : 0.3})`;
     const style = `--cat-bg:${bg};--cat-border:${border};--cat-color:${cat.color};`;
-    return `<span class="expense-category-badge" style="${style}"><span class="emp-dot" style="background:${cat.color}"></span><span>${escapeHtml(cat.name)}</span></span>`;
+    return `<span class="expense-category-badge" style="${style}"><span class="emp-dot" style="background:${cat.color}"></span><span>${escapeHtml(label)}</span></span>`;
   }
 
   function renderExpensesPage() {
@@ -2532,16 +3059,19 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const monthKey = getMonthKey(mDate);
 
     if (els.currentExpenseMonthLabel) {
-      els.currentExpenseMonthLabel.textContent = `${MONTH_NAMES_IT[mDate.getMonth()]} ${mDate.getFullYear()}`;
+      els.currentExpenseMonthLabel.textContent = `${MONTH_NAMES_BY_LANG[getLang()][mDate.getMonth()]} ${mDate.getFullYear()}`;
     }
 
     const monthExpenses = getMonthExpenses(monthKey);
     const totalExpenses = monthExpenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-    const { netIncome, shiftCount } = getMonthlyNetIncomeForMonthKey(monthKey);
+    const { netIncome } = getMonthlyNetIncomeForMonthKey(monthKey);
     const remaining = netIncome - totalExpenses;
 
     // Summary Strip
-    els.expKpiCountBadge.textContent = `${monthExpenses.length} ${monthExpenses.length === 1 ? 'expense' : 'expenses'}`;
+    const expWord = getLang() === 'en'
+      ? (monthExpenses.length === 1 ? 'expense' : 'expenses')
+      : (monthExpenses.length === 1 ? 'spesa' : 'spese');
+    els.expKpiCountBadge.textContent = `${monthExpenses.length} ${expWord}`;
     els.expKpiTotal.textContent = formatCurrency(totalExpenses, cur);
     els.expKpiTotalEur.textContent = formatEur(totalExpenses);
     els.expKpiTotalEur.hidden = !showEur;
@@ -2549,8 +3079,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.expKpiNetIncome.textContent = formatCurrency(netIncome, cur);
     els.expKpiNetIncomeEur.textContent = formatEur(netIncome);
     els.expKpiNetIncomeEur.hidden = !showEur;
-    const taxPctStr = formatNumberIT(state.settings.taxRate, state.settings.taxRate % 1 === 0 ? 0 : 1);
-    els.expKpiNetIncomeSub.textContent = `From ${shiftCount} ${shiftCount === 1 ? 'shift' : 'shifts'} (-${taxPctStr}% tax)`;
 
     const pctText = formatPercentOfNet(totalExpenses, netIncome);
     els.expKpiPctSpent.textContent = pctText;
@@ -2561,14 +3089,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.expPctBarFill.classList.toggle('is-warn', hasNet && rawPct >= 60 && rawPct < 90);
     els.expPctBarFill.classList.toggle('is-danger', hasNet && rawPct >= 90);
     els.expKpiPctSpent.classList.toggle('accent-red', hasNet && rawPct >= 100);
-    els.expKpiPctSpentSub.textContent = hasNet ? 'Share of monthly net pay' : 'No net income logged this month';
 
     els.expKpiRemaining.textContent = formatCurrency(remaining, cur);
     els.expKpiRemaining.classList.toggle('accent-green', remaining >= 0 && netIncome > 0);
     els.expKpiRemaining.classList.toggle('accent-red', remaining < 0);
     els.expKpiRemainingEur.textContent = formatEur(remaining);
     els.expKpiRemainingEur.hidden = !showEur;
-    els.expKpiRemainingSub.textContent = remaining < 0 ? 'Over monthly net income' : 'Net income minus expenses';
 
     renderExpensesTable(monthExpenses, netIncome);
 
@@ -2583,7 +3109,11 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const filterVal = ui.expenseCategoryFilter || 'all';
 
     const filtered = monthExpenses
-      .filter((e) => filterVal === 'all' || e.category.toLowerCase() === filterVal.toLowerCase())
+      .filter((e) => {
+        if (filterVal === 'all') return true;
+        const cat = getCategoryForExpense(e);
+        return cat.id === filterVal || e.category.toLowerCase() === filterVal.toLowerCase();
+      })
       .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
     els.expenseCountBadge.textContent = String(filtered.length);
@@ -2602,17 +3132,20 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       filteredTotal += amount;
       const disp = formatDateDisplay(exp.date);
       const pctStr = formatPercentOfNet(amount, netIncome);
+      const displayTitle = getLocalizedExpenseTitle(exp);
+      const editTitle = getLang() === 'en' ? 'Edit expense' : 'Modifica spesa';
+      const delTitle = getLang() === 'en' ? 'Delete expense' : 'Elimina spesa';
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="expense-title-cell">${escapeHtml(exp.title)}</td>
+        <td class="expense-title-cell">${escapeHtml(displayTitle)}</td>
         <td>
           <div class="date-cell">
             <span class="date-main">${disp.dateStr}</span>
             <span class="date-sub">${disp.weekday}</span>
           </div>
         </td>
-        <td>${buildCategoryBadgeHtml(exp.category)}</td>
+        <td>${buildCategoryBadgeHtml(exp)}</td>
         <td class="num-col">
           <div><strong>${formatCurrency(amount, cur)}</strong></div>
           ${showEur ? `<div class="eur-sub">${escapeHtml(formatEur(amount))}</div>` : ''}
@@ -2620,10 +3153,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         <td class="num-col">${escapeHtml(pctStr)}</td>
         <td class="actions-col">
           <div class="row-actions">
-            <button type="button" class="btn-row-action edit" data-expense-action="edit" data-id="${escapeHtml(exp.id)}" title="Edit expense" aria-label="Edit expense">
+            <button type="button" class="btn-row-action edit" data-expense-action="edit" data-id="${escapeHtml(exp.id)}" title="${editTitle}" aria-label="${editTitle}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
             </button>
-            <button type="button" class="btn-row-action delete" data-expense-action="delete" data-id="${escapeHtml(exp.id)}" title="Delete expense" aria-label="Delete expense">
+            <button type="button" class="btn-row-action delete" data-expense-action="delete" data-id="${escapeHtml(exp.id)}" title="${delTitle}" aria-label="${delTitle}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
           </div>
@@ -2633,9 +3166,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     }
 
     const totalPctStr = formatPercentOfNet(filteredTotal, netIncome);
+    const expWord = getLang() === 'en'
+      ? (filtered.length === 1 ? 'expense' : 'expenses')
+      : (filtered.length === 1 ? 'spesa' : 'spese');
     const footTr = document.createElement('tr');
     footTr.innerHTML = `
-      <td colspan="3">Total (${filtered.length} ${filtered.length === 1 ? 'expense' : 'expenses'})</td>
+      <td colspan="3">${escapeHtml(t('common.total'))} (${filtered.length} ${expWord})</td>
       <td class="num-col">
         <div>${formatCurrency(filteredTotal, cur)}</div>
         ${showEur ? `<div class="eur-sub">${escapeHtml(formatEur(filteredTotal))}</div>` : ''}
@@ -2654,11 +3190,12 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const byCat = new Map();
     let total = 0;
     for (const exp of monthExpenses) {
-      const cat = getCategoryByName(exp.category);
+      const cat = getCategoryForExpense(exp);
+      const label = getLocalizedCategoryName(cat);
       const amount = Number(exp.amount) || 0;
       total += amount;
-      const key = cat.name.toLowerCase();
-      const prev = byCat.get(key) || { name: cat.name, color: cat.color, total: 0, count: 0 };
+      const key = cat.id !== 'custom' ? cat.id : label.toLowerCase();
+      const prev = byCat.get(key) || { name: label, color: cat.color, total: 0, count: 0 };
       prev.total += amount;
       prev.count += 1;
       byCat.set(key, prev);
@@ -2667,13 +3204,18 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const slicesRaw = Array.from(byCat.values())
       .filter((c) => c.total > 0)
       .sort((a, b) => b.total - a.total)
-      .map((c, idx) => ({
-        label: c.name,
-        value: c.total,
-        extra: `${c.count} ${c.count === 1 ? 'expense' : 'expenses'}`,
-        color: c.color,
-        hovered: idx === hoveredExpenseDonutSlice
-      }));
+      .map((c, idx) => {
+        const expWord = getLang() === 'en'
+          ? (c.count === 1 ? 'expense' : 'expenses')
+          : (c.count === 1 ? 'spesa' : 'spese');
+        return {
+          label: c.name,
+          value: c.total,
+          extra: `${c.count} ${expWord}`,
+          color: c.color,
+          hovered: idx === hoveredExpenseDonutSlice
+        };
+      });
 
     expenseDonutSlices = renderDonut(
       els.expenseCategoryDonut,
@@ -2681,7 +3223,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       els.expenseCategoryLegend,
       slicesRaw,
       `${formatNumberIT(total, 0)} ${cur}`,
-      showEur ? formatEur(total, 0) : 'Monthly total',
+      showEur ? formatEur(total, 0) : t('expenses.monthlyTotalLbl'),
       (v) => `${formatNumberIT(v, 2)} ${cur}`,
       showEur ? (v) => formatEur(v, 2) : null
     );
@@ -2691,6 +3233,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     const map = new Map();
     const gran = ui.expenseGranularity || 'day';
     const sourceList = gran === 'month' ? state.expenses : monthExpenses;
+    const lang = getLang();
 
     for (const exp of sourceList) {
       const d = parseISODate(exp.date);
@@ -2704,10 +3247,10 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       } else if (gran === 'week') {
         const mon = getMondayOfWeek(d);
         key = toISODate(mon);
-        label = `W${getISOWeekNumber(d)}`;
+        label = `${lang === 'en' ? 'W' : 'S'}${getISOWeekNumber(d)}`;
       } else {
         key = exp.date.slice(0, 7);
-        label = `${MONTH_SHORT_IT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+        label = `${MONTH_SHORT_BY_LANG[lang][d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
       }
 
       const bucket = map.get(key) || { key, label, total: 0, count: 0 };
@@ -2818,24 +3361,35 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.expenseFormErrorMsg.hidden = true;
     els.quickCategoryInlineBox.hidden = true;
     els.quickCatName.value = '';
+    if (els.quickCatTranslation) els.quickCatTranslation.value = '';
+
+    const lang = getLang();
+    if (els.expenseTitleTransLabel) {
+      els.expenseTitleTransLabel.textContent = t('common.translationLabel');
+    }
 
     if (expenseToEdit) {
       ui.editingExpenseId = expenseToEdit.id;
       els.editingExpenseId.value = expenseToEdit.id;
-      els.expenseModalTitle.textContent = 'Edit Expense';
-      els.submitExpenseBtn.textContent = 'Save Changes';
-      els.expenseTitle.value = expenseToEdit.title;
+      els.expenseModalTitle.textContent = t('expenseModal.editTitle');
+      els.submitExpenseBtn.textContent = t('expenseModal.saveEdit');
+      els.expenseTitle.value = getLocalizedExpenseTitle(expenseToEdit);
+      if (els.expenseTitleTranslation) {
+        els.expenseTitleTranslation.value = lang === 'en' ? (expenseToEdit.titleIt || '') : (expenseToEdit.titleEn || '');
+      }
       els.expenseAmount.value = String(expenseToEdit.amount);
       els.expenseDate.value = expenseToEdit.date;
-      if (Array.from(els.expenseCategory.options).some((o) => o.value === expenseToEdit.category)) {
-        els.expenseCategory.value = expenseToEdit.category;
+      const cat = getCategoryForExpense(expenseToEdit);
+      if (cat && Array.from(els.expenseCategory.options).some((o) => o.value === cat.id)) {
+        els.expenseCategory.value = cat.id;
       }
     } else {
       ui.editingExpenseId = null;
       els.editingExpenseId.value = '';
-      els.expenseModalTitle.textContent = 'Add Expense';
-      els.submitExpenseBtn.textContent = 'Save Expense';
+      els.expenseModalTitle.textContent = t('expenseModal.addTitle');
+      els.submitExpenseBtn.textContent = t('expenseModal.saveNew');
       els.expenseTitle.value = '';
+      if (els.expenseTitleTranslation) els.expenseTitleTranslation.value = '';
       els.expenseAmount.value = '';
       els.expenseDate.value = toISODate(new Date());
       if (els.expenseCategory.options.length > 0) {
@@ -2854,91 +3408,152 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     ui.editingExpenseId = null;
   }
 
-  function handleQuickCreateCategory() {
-    const name = els.quickCatName.value.trim();
+  async function handleQuickCreateCategory() {
+    const rawName = els.quickCatName.value.trim();
+    const manualTrans = els.quickCatTranslation ? els.quickCatTranslation.value.trim() : '';
     const color = els.quickCatColor.value || '#EC4899';
-    if (!name) {
-      showToast('Enter a category name.', 'error');
+    if (!rawName) {
+      showToast(getLang() === 'en' ? 'Enter a category name.' : 'Inserisci il nome della categoria.', 'error');
       els.quickCatName.focus();
       return;
     }
 
-    const existing = state.expenseCategories.find((c) => c.name.toLowerCase() === name.toLowerCase());
+    const existing = state.expenseCategories.find((c) =>
+      c.name.toLowerCase() === rawName.toLowerCase() ||
+      (c.nameIt && c.nameIt.toLowerCase() === rawName.toLowerCase()) ||
+      (c.nameEn && c.nameEn.toLowerCase() === rawName.toLowerCase())
+    );
     if (existing) {
-      els.expenseCategory.value = existing.name;
+      els.expenseCategory.value = existing.id;
       els.quickCategoryInlineBox.hidden = true;
       els.quickCatName.value = '';
-      showToast(`Category "${existing.name}" already exists and was selected.`);
+      if (els.quickCatTranslation) els.quickCatTranslation.value = '';
+      showToast(getLang() === 'en'
+        ? `Category "${getLocalizedCategoryName(existing)}" already exists and was selected.`
+        : `La categoria "${getLocalizedCategoryName(existing)}" esiste già ed è stata selezionata.`);
       return;
     }
 
-    const newCat = { id: generateId('cat'), name, color };
+    const lang = getLang();
+    const otherLang = lang === 'en' ? 'it' : 'en';
+    const instantTrans = manualTrans || lookupOfflineTranslation(rawName, lang, otherLang);
+    const nameIt = lang === 'it' ? rawName : (instantTrans || '');
+    const nameEn = lang === 'en' ? rawName : (instantTrans || '');
+
+    const newCat = { id: generateId('cat'), name: rawName, nameIt, nameEn, color };
     state.expenseCategories.push(newCat);
     saveState();
     renderExpenseCategorySelects();
-    els.expenseCategory.value = newCat.name;
+    els.expenseCategory.value = newCat.id;
     els.quickCategoryInlineBox.hidden = true;
     els.quickCatName.value = '';
+    if (els.quickCatTranslation) els.quickCatTranslation.value = '';
     if (!els.settingsModal.hidden) renderSettingsCategories();
-    showToast(`Category "${newCat.name}" added.`);
+    showToast(getLang() === 'en' ? `Category "${rawName}" added.` : `Categoria "${rawName}" aggiunta.`);
+
+    if (!instantTrans) {
+      const apiTrans = await autoTranslateText(rawName, lang, otherLang);
+      if (apiTrans) {
+        if (otherLang === 'en') newCat.nameEn = apiTrans;
+        else newCat.nameIt = apiTrans;
+        saveState();
+        renderExpenseCategorySelects();
+        if (!els.settingsModal.hidden) renderSettingsCategories();
+      }
+    }
   }
 
-  function handleExpenseFormSubmit(e) {
+  async function handleExpenseFormSubmit(e) {
     e.preventDefault();
     els.expenseFormErrorMsg.hidden = true;
 
+    const lang = getLang();
+    const otherLang = lang === 'en' ? 'it' : 'en';
     const title = els.expenseTitle.value.trim();
+    const manualTrans = els.expenseTitleTranslation ? els.expenseTitleTranslation.value.trim() : '';
     const amount = Number(els.expenseAmount.value);
-    const category = els.expenseCategory.value.trim();
+    const categoryId = els.expenseCategory.value.trim();
+    const selectedCat = state.expenseCategories.find((c) => c.id === categoryId) || getCategoryForExpense(categoryId);
+    const categoryName = getLocalizedCategoryName(selectedCat);
     const date = els.expenseDate.value;
 
     if (!title) {
-      els.expenseFormErrorMsg.textContent = 'Please enter a title.';
+      els.expenseFormErrorMsg.textContent = lang === 'en' ? 'Please enter a title.' : 'Inserisci un titolo.';
       els.expenseFormErrorMsg.hidden = false;
       return;
     }
     if (!Number.isFinite(amount) || amount <= 0) {
-      els.expenseFormErrorMsg.textContent = 'Please enter an amount greater than 0.';
+      els.expenseFormErrorMsg.textContent = lang === 'en' ? 'Please enter an amount greater than 0.' : 'Inserisci un importo maggiore di 0.';
       els.expenseFormErrorMsg.hidden = false;
       return;
     }
-    if (!category) {
-      els.expenseFormErrorMsg.textContent = 'Please choose a category.';
+    if (!categoryId) {
+      els.expenseFormErrorMsg.textContent = lang === 'en' ? 'Please choose a category.' : 'Seleziona una categoria.';
       els.expenseFormErrorMsg.hidden = false;
       return;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      els.expenseFormErrorMsg.textContent = 'Please select a valid date.';
+      els.expenseFormErrorMsg.textContent = lang === 'en' ? 'Please select a valid date.' : 'Seleziona una data valida.';
       els.expenseFormErrorMsg.hidden = false;
       return;
     }
 
+    const instantTrans = manualTrans || lookupOfflineTranslation(title, lang, otherLang);
+    const titleIt = lang === 'it' ? title : (instantTrans || '');
+    const titleEn = lang === 'en' ? title : (instantTrans || '');
+
+    let targetExpense = null;
     if (ui.editingExpenseId) {
       const idx = state.expenses.findIndex((exp) => exp.id === ui.editingExpenseId);
       if (idx !== -1) {
-        state.expenses[idx] = { ...state.expenses[idx], title, amount, category, date };
+        const prev = state.expenses[idx];
+        state.expenses[idx] = {
+          ...prev,
+          title,
+          titleIt: lang === 'it' ? title : (manualTrans || prev.titleIt || instantTrans || ''),
+          titleEn: lang === 'en' ? title : (manualTrans || prev.titleEn || instantTrans || ''),
+          amount,
+          categoryId: selectedCat.id,
+          category: categoryName,
+          date
+        };
+        targetExpense = state.expenses[idx];
         ui.expenseMonthDate = parseISODate(date);
         saveState();
         closeExpenseModal();
         updateAll();
-        showToast(`Expense "${title}" updated.`);
-        return;
+        showToast(lang === 'en' ? `Expense "${title}" updated.` : `Spesa "${title}" aggiornata.`);
       }
+    } else {
+      targetExpense = {
+        id: generateId('exp'),
+        title,
+        titleIt,
+        titleEn,
+        amount,
+        categoryId: selectedCat.id,
+        category: categoryName,
+        date
+      };
+      state.expenses.push(targetExpense);
+      ui.expenseMonthDate = parseISODate(date);
+      saveState();
+      closeExpenseModal();
+      updateAll();
+      showToast(lang === 'en'
+        ? `Expense "${title}" added (${formatCurrency(amount, state.settings.currency)}).`
+        : `Spesa "${title}" aggiunta (${formatCurrency(amount, state.settings.currency)}).`);
     }
 
-    const newExpense = {
-      id: generateId('exp'),
-      title,
-      amount,
-      category,
-      date
-    };
-    state.expenses.push(newExpense);
-    ui.expenseMonthDate = parseISODate(date);
-    saveState();
-    closeExpenseModal();
-    updateAll();
-    showToast(`Expense "${title}" added (${formatCurrency(amount, state.settings.currency)}).`);
+    if (targetExpense && !manualTrans && !instantTrans) {
+      const apiTrans = await autoTranslateText(title, lang, otherLang);
+      if (apiTrans) {
+        if (otherLang === 'en') targetExpense.titleEn = apiTrans;
+        else targetExpense.titleIt = apiTrans;
+        saveState();
+        updateAll();
+      }
+    }
   }
 
   function deleteExpenseById(id) {
@@ -2950,8 +3565,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     saveState();
     updateAll();
 
-    showToast('Expense deleted.', 'info', {
-      label: 'Undo',
+    showToast(getLang() === 'en' ? 'Expense deleted.' : 'Spesa eliminata.', 'info', {
+      label: t('common.undo'),
       onClick: () => {
         state.expenses.splice(Math.min(idx, state.expenses.length), 0, removed);
         saveState();
@@ -2968,8 +3583,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     ui.editingId = null;
     state.draft = null;
     els.editingShiftId.value = '';
-    els.formTitle.textContent = 'Nuovo turno';
-    els.submitShiftBtn.textContent = 'Registra turno';
+    els.formTitle.textContent = t('shiftForm.newTitle');
+    els.submitShiftBtn.textContent = t('shiftForm.submitNew');
     els.cancelEditBtn.hidden = true;
     els.formErrorMsg.hidden = true;
 
@@ -2992,8 +3607,8 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     setActiveView('home');
     ui.editingId = id;
     els.editingShiftId.value = id;
-    els.formTitle.textContent = 'Modifica turno';
-    els.submitShiftBtn.textContent = 'Salva modifiche';
+    els.formTitle.textContent = t('shiftForm.editTitle');
+    els.submitShiftBtn.textContent = t('shiftForm.submitEdit');
     els.cancelEditBtn.hidden = false;
     els.formErrorMsg.hidden = true;
 
@@ -3306,6 +3921,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
         const rawSettings = payload.settings || {};
         state.settings = {
           ...DEFAULT_SETTINGS,
+          language: rawSettings.language === 'en' ? 'en' : 'it',
           currency: String(rawSettings.currency || DEFAULT_SETTINGS.currency),
           taxRate: Number.isFinite(Number(rawSettings.taxRate)) ? Number(rawSettings.taxRate) : DEFAULT_SETTINGS.taxRate,
           goalType: rawSettings.goalType === 'hours' ? 'hours' : 'net',
@@ -3347,6 +3963,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
   function openSettingsModal() {
     closeMobileSidebar();
+    if (els.settingLanguage) els.settingLanguage.value = getLang();
     els.settingCurrency.value = state.settings.currency;
     els.settingTaxRate.value = String(state.settings.taxRate);
     els.settingGoalNet.value = String(state.settings.goalNetAmount);
@@ -3372,7 +3989,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       label.className = 'panel-toggle-item';
 
       const text = document.createElement('span');
-      text.textContent = panel.label;
+      text.textContent = getLang() === 'en' ? (panel.labelEn || panel.label) : panel.label;
 
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
@@ -3538,6 +4155,7 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (!els.settingsCategoriesList) return;
     els.settingsCategoriesList.innerHTML = '';
 
+    const lang = getLang();
     for (const cat of state.expenseCategories) {
       const row = document.createElement('div');
       row.className = 'category-setting-row';
@@ -3546,65 +4164,68 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
       colorInput.type = 'color';
       colorInput.className = 'color-input';
       colorInput.value = cat.color;
-      colorInput.title = 'Colore categoria';
+      colorInput.title = t('common.color');
 
-      const nameInput = document.createElement('input');
-      nameInput.type = 'text';
-      nameInput.className = 'text-input compact';
-      nameInput.value = cat.name;
-      nameInput.maxLength = 30;
+      const itInput = document.createElement('input');
+      itInput.type = 'text';
+      itInput.className = 'text-input compact';
+      itInput.value = cat.nameIt || cat.name || '';
+      itInput.placeholder = 'IT';
+      itInput.maxLength = 30;
+
+      const enInput = document.createElement('input');
+      enInput.type = 'text';
+      enInput.className = 'text-input compact';
+      enInput.value = cat.nameEn || '';
+      enInput.placeholder = 'EN';
+      enInput.maxLength = 30;
 
       const saveBtn = document.createElement('button');
       saveBtn.type = 'button';
       saveBtn.className = 'btn btn-outline btn-sm';
-      saveBtn.textContent = 'Salva';
-      saveBtn.addEventListener('click', () => {
-        const newName = nameInput.value.trim();
-        if (!newName) {
-          showToast('Inserisci un nome categoria valido.', 'error');
+      saveBtn.textContent = t('common.save');
+      saveBtn.addEventListener('click', async () => {
+        const valIt = itInput.value.trim();
+        const valEn = enInput.value.trim();
+        if (!valIt && !valEn) {
+          showToast(lang === 'en' ? 'Enter a valid category name.' : 'Inserisci un nome categoria valido.', 'error');
           return;
         }
-        const duplicate = state.expenseCategories.some((c) => c.id !== cat.id && c.name.toLowerCase() === newName.toLowerCase());
-        if (duplicate) {
-          showToast(`La categoria "${newName}" esiste già.`, 'error');
-          return;
-        }
-        const oldName = cat.name;
-        cat.name = newName;
+        const finalIt = valIt || (await autoTranslateText(valEn, 'en', 'it')) || valEn;
+        const finalEn = valEn || (await autoTranslateText(valIt, 'it', 'en')) || '';
+
+        cat.nameIt = finalIt;
+        cat.nameEn = finalEn;
+        cat.name = lang === 'en' ? (finalEn || finalIt) : finalIt;
         cat.color = colorInput.value;
-        if (oldName !== newName) {
-          for (const exp of state.expenses) {
-            if (exp.category.toLowerCase() === oldName.toLowerCase()) {
-              exp.category = newName;
-            }
-          }
-          if (ui.expenseCategoryFilter && ui.expenseCategoryFilter.toLowerCase() === oldName.toLowerCase()) {
-            ui.expenseCategoryFilter = newName;
-          }
-        }
+
         saveState();
         updateAll();
         renderSettingsCategories();
-        showToast(`Categoria "${newName}" aggiornata.`);
+        showToast(lang === 'en' ? `Category "${getLocalizedCategoryName(cat)}" updated.` : `Categoria "${getLocalizedCategoryName(cat)}" aggiornata.`);
       });
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn btn-danger-soft btn-sm';
-      delBtn.textContent = 'Elimina';
+      delBtn.textContent = t('common.delete');
       delBtn.disabled = state.expenseCategories.length <= 1;
-      delBtn.title = state.expenseCategories.length <= 1 ? 'Deve rimanere almeno una categoria' : 'Elimina categoria';
+      delBtn.title = state.expenseCategories.length <= 1
+        ? (lang === 'en' ? 'At least one category must remain' : 'Deve rimanere almeno una categoria')
+        : (lang === 'en' ? 'Delete category' : 'Elimina categoria');
       delBtn.addEventListener('click', () => {
         if (state.expenseCategories.length <= 1) return;
+        const label = getLocalizedCategoryName(cat);
         state.expenseCategories = state.expenseCategories.filter((c) => c.id !== cat.id);
         saveState();
         updateAll();
         renderSettingsCategories();
-        showToast(`Categoria "${cat.name}" eliminata.`);
+        showToast(lang === 'en' ? `Category "${label}" deleted.` : `Categoria "${label}" eliminata.`);
       });
 
       row.appendChild(colorInput);
-      row.appendChild(nameInput);
+      row.appendChild(itInput);
+      row.appendChild(enInput);
       row.appendChild(saveBtn);
       row.appendChild(delBtn);
       els.settingsCategoriesList.appendChild(row);
@@ -3941,12 +4562,6 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     if (els.navExpensesBtn) {
       els.navExpensesBtn.addEventListener('click', () => setActiveView('expenses'));
     }
-    [els.tabShiftsBtn, els.mobileTabShiftsBtn].forEach((btn) => {
-      if (btn) btn.addEventListener('click', () => setActiveView(ui.lastShiftsView || 'home'));
-    });
-    [els.tabExpensesBtn, els.mobileTabExpensesBtn].forEach((btn) => {
-      if (btn) btn.addEventListener('click', () => setActiveView('expenses'));
-    });
     els.exportMenuBtn.addEventListener('click', () => toggleExportSubmenu());
     els.mobileMenuBtn.addEventListener('click', openMobileSidebar);
     els.closeSidebarBtn.addEventListener('click', closeMobileSidebar);
@@ -4140,12 +4755,31 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.clearSamplesBtn.addEventListener('click', clearAllSampleShifts);
 
     // Settings modal actions
+    if (els.settingLanguage) {
+      els.settingLanguage.addEventListener('change', () => {
+        const nextLang = els.settingLanguage.value === 'en' ? 'en' : 'it';
+        if (state.settings.language === nextLang) return;
+        state.settings.language = nextLang;
+        saveState();
+        updateAll();
+        renderSettingsPanels();
+        renderSettingsPresets();
+        renderSettingsEmployers();
+        renderSettingsCategories();
+        ensureMissingTranslations();
+        showToast(nextLang === 'en' ? 'Language set to English.' : 'Lingua impostata su Italiano.');
+      });
+    }
+
     els.saveGeneralSettingsBtn.addEventListener('click', () => {
+      const nextLang = els.settingLanguage ? (els.settingLanguage.value === 'en' ? 'en' : 'it') : getLang();
+      const langChanged = state.settings.language !== nextLang;
       const cur = (els.settingCurrency.value || 'DKK').trim().toUpperCase();
       const taxRate = Math.min(80, Math.max(0, Number(els.settingTaxRate.value) || 0));
       const goalNet = Math.max(1, Number(els.settingGoalNet.value) || 12000);
       const goalHours = Math.max(1, Number(els.settingGoalHours.value) || 120);
 
+      state.settings.language = nextLang;
       state.settings.currency = cur || 'DKK';
       state.settings.taxRate = taxRate;
       state.settings.goalNetAmount = goalNet;
@@ -4153,7 +4787,14 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
 
       saveState();
       updateAll();
-      showToast('Impostazioni salvate.');
+      if (langChanged) {
+        renderSettingsPanels();
+        renderSettingsPresets();
+        renderSettingsEmployers();
+        renderSettingsCategories();
+        ensureMissingTranslations();
+      }
+      showToast(getLang() === 'en' ? 'Settings saved.' : 'Impostazioni salvate.');
     });
 
     if (els.addPresetSettingsForm) {
@@ -4196,24 +4837,47 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     });
 
     if (els.addCategorySettingsForm) {
-      els.addCategorySettingsForm.addEventListener('submit', (e) => {
+      els.addCategorySettingsForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = els.newCategoryName.value.trim();
+        const lang = getLang();
+        const otherLang = lang === 'en' ? 'it' : 'en';
+        const rawName = els.newCategoryName.value.trim();
+        const manualTrans = els.newCategoryTranslation ? els.newCategoryTranslation.value.trim() : '';
         const color = els.newCategoryColor.value || '#EC4899';
-        if (!name) {
-          showToast('Inserisci un nome categoria valido.', 'error');
+        if (!rawName) {
+          showToast(lang === 'en' ? 'Enter a valid category name.' : 'Inserisci un nome categoria valido.', 'error');
           return;
         }
-        if (state.expenseCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-          showToast(`La categoria "${name}" esiste già.`, 'error');
+        if (state.expenseCategories.some((c) =>
+          c.name.toLowerCase() === rawName.toLowerCase() ||
+          (c.nameIt && c.nameIt.toLowerCase() === rawName.toLowerCase()) ||
+          (c.nameEn && c.nameEn.toLowerCase() === rawName.toLowerCase())
+        )) {
+          showToast(lang === 'en' ? `Category "${rawName}" already exists.` : `La categoria "${rawName}" esiste già.`, 'error');
           return;
         }
-        state.expenseCategories.push({ id: generateId('cat'), name, color });
+        const instantTrans = manualTrans || lookupOfflineTranslation(rawName, lang, otherLang);
+        const nameIt = lang === 'it' ? rawName : (instantTrans || '');
+        const nameEn = lang === 'en' ? rawName : (instantTrans || '');
+        const newCat = { id: generateId('cat'), name: rawName, nameIt, nameEn, color };
+        state.expenseCategories.push(newCat);
         saveState();
         els.newCategoryName.value = '';
+        if (els.newCategoryTranslation) els.newCategoryTranslation.value = '';
         renderSettingsCategories();
         updateAll();
-        showToast(`Categoria "${name}" aggiunta.`);
+        showToast(lang === 'en' ? `Category "${rawName}" added.` : `Categoria "${rawName}" aggiunta.`);
+
+        if (!instantTrans) {
+          const apiTrans = await autoTranslateText(rawName, lang, otherLang);
+          if (apiTrans) {
+            if (otherLang === 'en') newCat.nameEn = apiTrans;
+            else newCat.nameIt = apiTrans;
+            saveState();
+            renderSettingsCategories();
+            updateAll();
+          }
+        }
       });
     }
 
@@ -4405,29 +5069,30 @@ const EUR_RATE = 7.47; // 1 EUR = 7,47 DKK
     els.authTabLogin.setAttribute('aria-selected', String(!isReg));
     els.authTabRegister.classList.toggle('active', isReg);
     els.authTabRegister.setAttribute('aria-selected', String(isReg));
-    els.authSubmitBtn.textContent = isReg ? 'Crea account' : 'Accedi';
+    els.authSubmitBtn.textContent = isReg ? t('auth.registerBtn') : t('auth.loginBtn');
     els.authPassword.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
     els.authErrorMsg.hidden = true;
   }
 
   function translateAuthError(code) {
+    const en = getLang() === 'en';
     switch (code) {
       case 'auth/invalid-credential':
       case 'auth/user-not-found':
       case 'auth/wrong-password':
-        return 'Email o password non corretti.';
+        return en ? 'Incorrect email or password.' : 'Email o password non corretti.';
       case 'auth/email-already-in-use':
-        return 'Questa email è già registrata. Prova ad accedere.';
+        return en ? 'This email is already registered. Try signing in.' : 'Questa email è già registrata. Prova ad accedere.';
       case 'auth/weak-password':
-        return 'La password deve contenere almeno 6 caratteri.';
+        return en ? 'Password must be at least 6 characters.' : 'La password deve contenere almeno 6 caratteri.';
       case 'auth/invalid-email':
-        return 'Inserisci un indirizzo email valido.';
+        return en ? 'Enter a valid email address.' : 'Inserisci un indirizzo email valido.';
       case 'auth/network-request-failed':
-        return 'Connessione assente. Controlla la rete e riprova.';
+        return en ? 'No internet connection. Check your network and retry.' : 'Connessione assente. Controlla la rete e riprova.';
       case 'auth/too-many-requests':
-        return 'Troppi tentativi. Attendi qualche istante e riprova.';
+        return en ? 'Too many attempts. Please wait a moment and retry.' : 'Troppi tentativi. Attendi qualche istante e riprova.';
       default:
-        return 'Accesso non riuscito. Verifica i dati e riprova.';
+        return en ? 'Sign-in failed. Check your details and retry.' : 'Accesso non riuscito. Verifica i dati e riprova.';
     }
   }
 

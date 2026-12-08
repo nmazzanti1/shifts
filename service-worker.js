@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shifts-pwa-v3';
+const CACHE_NAME = 'shifts-pwa-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
